@@ -2,5 +2,5 @@
   <!-- Ruled mark: a page (uniform 10/64 radius), two ruled lines, one vermilion margin line. -->
   <rect width="64" height="64" rx="14" fill="#121212"/>
   <path d="M24 22h24M24 32h24M24 42h16" stroke="#F2F0EA" stroke-width="4" stroke-linecap="round"/>
-  <path d="M17 14v36" stroke="#FF4F2B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M17 14v36" stroke="#DC8D74" stroke-width="4" stroke-linecap="round"/>
 </svg>

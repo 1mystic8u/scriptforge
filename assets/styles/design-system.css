@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Dual tone + one accent, flat.
      INK (charcoal) and PAPER (warm off-white) carry the whole UI; every
-     grey is a mix of the two. ONE accent, margin vermilion, is used flat and
+     grey is a mix of the two. ONE accent, margin terracotta, is used flat and
      sparingly (primary action, active state, range fill, focus ring).
      ONE radius (--radius) for every rectangle. No gradients, glows, shadows.
    1. Tokens   2. Reset & base   3. Reduced motion   4. Layout shell
@@ -17,14 +17,17 @@
   /* the two base colours + the single accent */
   --ink: #121212;
   --paper: #f2f0ea;
-  --vermilion: #ff4f2b;
+  /* accent: one muted terracotta hue, tuned per theme for WCAG AAA (>= 7:1) */
+  --terracotta: #dc8d74;       /* on ink: 7.2:1 both ways */
+  --terracotta-deep: #833721;  /* on paper: 7.3:1 both ways */
+  --vermilion: var(--terracotta); /* legacy alias */
 
   /* theme roles: dark theme = ink background, paper foreground */
   --bg: var(--ink);
   --fg: var(--paper);
-  --accent: var(--vermilion);
-  --accent-text: var(--vermilion);   /* accent used as TEXT (>= 4.5:1 on --bg) */
-  --on-accent: var(--ink);           /* text on accent fills (5.7:1) */
+  --accent: var(--terracotta);
+  --accent-text: var(--terracotta);  /* accent used as TEXT: 7.2:1 on ink */
+  --on-accent: var(--ink);           /* text on accent fills: 7.2:1 */
 
   /* surfaces: tiny steps from bg toward fg */
   --surface-0: color-mix(in srgb, var(--fg) 2.5%, var(--bg));
@@ -144,12 +147,14 @@
 }
 
 /* 1b. LIGHT THEME -------------------------------------------------------
-   Pure inversion of the two roles. The accent keeps its hex; only the
-   accent-as-text variant is deepened for 4.5:1 on paper. */
+   Pure inversion of the two roles. The accent switches to the deep
+   terracotta so fills, text on fills and accent text all stay >= 7:1. */
 html[data-theme="light"] {
   --bg: var(--paper);
   --fg: var(--ink);
-  --accent-text: #c2300f;
+  --accent: var(--terracotta-deep);
+  --accent-text: var(--terracotta-deep);
+  --on-accent: var(--paper);
   --overlay: color-mix(in srgb, var(--ink) 45%, transparent);
   --surface-0: color-mix(in srgb, var(--fg) 3%, var(--bg));
   --surface-1: color-mix(in srgb, var(--fg) 2.5%, var(--bg));
@@ -702,3 +707,39 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   canvas.notebook-page-canvas.hidden { display: none !important; }
   canvas.notebook-page-canvas:last-of-type { break-after: auto; page-break-after: auto; }
 }
+
+/* 8. RESIZABLE PANELS (src/ui/panels.js) -------------------------------- */
+@media (min-width: 1024px) {
+  .sf-main.has-splitters {
+    grid-template-columns: var(--col-editor, 30%) var(--splitter-w) minmax(360px, 1fr) var(--splitter-w) var(--col-controls, 24%);
+    column-gap: 0;
+  }
+  .sf-main.has-splitters > #panelEditor,
+  .sf-main.has-splitters > #panelPreview,
+  .sf-main.has-splitters > #panelControls { grid-column: auto; min-width: 0; }
+  .sf-main.has-splitters > .is-collapsed { display: none; }
+}
+:root { --splitter-w: 12px; }
+.sf-splitter {
+  position: relative; cursor: col-resize; touch-action: none; outline: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.sf-splitter::before { /* hairline, visible on hover/focus/drag */
+  content: ''; position: absolute; top: var(--sp-3); bottom: var(--sp-3); left: 50%; width: 0;
+  border-left: 1px dashed transparent; transform: translateX(-0.5px);
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+.sf-splitter-grip {
+  width: 4px; height: 32px; border-radius: var(--radius, 10px);
+  background: var(--border-strong); transition: background var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out);
+}
+.sf-splitter:hover::before, .sf-splitter:focus-visible::before, .sf-splitter.is-dragging::before { border-left-color: var(--accent); }
+.sf-splitter:hover .sf-splitter-grip, .sf-splitter:focus-visible .sf-splitter-grip, .sf-splitter.is-dragging .sf-splitter-grip { background: var(--accent); height: 48px; }
+.sf-splitter.is-collapsed { cursor: pointer; }
+.sf-splitter.is-collapsed .sf-splitter-grip { height: 64px; background: var(--text-3); }
+html.sf-resizing, html.sf-resizing * { cursor: col-resize !important; user-select: none !important; }
+html.sf-resizing iframe, html.sf-resizing canvas { pointer-events: none; }
+
+/* The theme toggle is an action, not a toggle state: never render it "pressed". */
+.sf-theme-toggle[aria-pressed="true"] { background: transparent; color: inherit; border-color: transparent; }
+.sf-theme-toggle[aria-pressed="true"]:hover { background: var(--surface-3); }

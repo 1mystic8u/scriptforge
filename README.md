@@ -1,20 +1,20 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/scriptforge-logo-dark.svg">
-    <img src="assets/brand/scriptforge-logo-light.svg" alt="ScriptForge — Write the idea. Forge the notes." width="560">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/ruled-banner-dark.svg">
+    <img src="assets/brand/ruled-banner-light.svg" alt="Ruled Studio — write the idea, rule the notes." width="100%">
   </picture>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/shyler-web/scriptforge-handwriting"><img src="https://img.shields.io/badge/fork_of-shyler--web%2Fscriptforge--handwriting-181717?logo=github&logoColor=white" alt="Fork of shyler-web/scriptforge-handwriting"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0%20%2B%20fork-4f46e5" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0%20%2B%20fork-833721" alt="Version"></a>
   <img src="https://img.shields.io/badge/build_step-none-brightgreen" alt="No build step">
 </p>
 
-ScriptForge is a browser-native compiler for handwritten notebook pages. You write a
-compact, declarative document — prose, LaTeX-style mathematics, diagrams and 2D sketch
-scenes — and ScriptForge turns it into deterministic hand-drawn ink, lays it out across
+**Ruled Studio** is a browser-native compiler for handwritten notebook pages, built on the
+open-source **ScriptForge** engine. You write a compact, declarative document — prose,
+LaTeX-style mathematics, diagrams and 2D sketch scenes — and Ruled turns it into deterministic hand-drawn ink, lays it out across
 real notebook pages, and exports a multi-page PDF or PNG. No cloud, no build step, no API
 key, no drawing tablet.
 
@@ -28,7 +28,12 @@ in one package.
 [**MCP setup**](#use-it-from-an-agent) ·
 [**Changelog**](CHANGELOG.md)
 
-> The live link works once GitHub Pages is enabled for this fork (see [Deploy](#deploy)).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/showcase/ui/ui-studio-light.webp">
+    <img src="docs/showcase/ui/ui-studio-dark.webp" alt="Ruled Studio: markup editor, live notebook canvas and style panel in the flat dark theme" width="100%">
+  </picture>
+</p>
 
 ## Fork notice
 
@@ -40,8 +45,10 @@ created by **Kanhaiya ([@shyler-web](https://github.com/shyler-web))** and are u
 the MIT licence — all credit for the core project belongs to the original author. If you
 like ScriptForge, please star the [upstream repository](https://github.com/shyler-web/scriptforge-handwriting).
 
-This fork keeps the rendering core intact and adds a redesigned studio, a token-based design
-system, faster interaction, autosave and share links, and refreshed documentation. See
+This fork is published as **Ruled Studio**: it keeps the ScriptForge rendering core,
+notation, MCP server and skill names intact (so existing notes and agents keep working) and
+adds a new brand, a redesigned studio, a token-based design system, faster interaction,
+autosave and share links, and refreshed documentation. See
 [What's new in this fork](#whats-new-in-this-fork).
 
 <p align="center">
@@ -86,8 +93,16 @@ system, faster interaction, autosave and share links, and refreshed documentatio
 
 ## What's new in this fork
 
-**Design and layout**
+**Brand and design**
 
+- **New identity: Ruled** — a minimalist mark (a page, two ruled lines and a terracotta
+  margin line), wordmark, banners and favicon in [`assets/brand/`](assets/brand).
+- **Flat dual-tone look** — the whole UI is built from two colours, ink `#121212` and paper
+  `#f2f0ea`, plus **one** muted terracotta accent tuned per theme for **WCAG AAA**
+  (`#dc8d74` on dark, `#833721` on light; every accent use is ≥ 7:1). Dashed hairline
+  panels, heavy tight headings, mono meta text, no gradients or shadows.
+- **One corner radius everywhere** — a single `--radius` token (10px) for panels, cards,
+  buttons, inputs, chips, menus, modals and toasts.
 - **Token-based design system** — [`assets/styles/design-system.css`](assets/styles/design-system.css)
   is the single source of styling (`.sf-*` components, tokens for colour, spacing, type,
   motion). Tailwind has been removed; there is no CSS build step.
@@ -97,6 +112,9 @@ system, faster interaction, autosave and share links, and refreshed documentatio
   toggle, **Shortcuts** and an **Export PDF** split button (PNG, Download .txt, Copy markup,
   Copy share link, Print); editor / canvas / style panels; collapsible style sections; and a
   status bar showing glyphs, words, pages, render time, zoom and save state.
+- **Resizable panels** — drag the dividers between Markup, Canvas and Style; drag a side
+  panel past its minimum to collapse it, click the divider to restore it, double-click to
+  reset, or focus a divider and use the arrow keys. The layout is remembered.
 - **Fully offline icons** — an inline SVG sprite replaces the Lucide CDN.
 - **Accessibility pass** — labelled controls, `aria-pressed` toggles, menu roles, focus rings,
   reduced-motion support; plus a print stylesheet that prints only the page canvases.
@@ -120,7 +138,8 @@ system, faster interaction, autosave and share links, and refreshed documentatio
 
 - This README, [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md), the living style guide
   [`docs/design-system.html`](docs/design-system.html) and a changelog entry.
-- GitHub Pages deployment via the included Actions workflow.
+- GitHub Pages deployment via the included Actions workflow, gated by the verification
+  suites.
 
 ---
 
@@ -196,11 +215,28 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 - **Export** — true multi-page PDF 1.4 built in the browser (one JPEG XObject per page),
   current-page PNG, `.txt` download, copy markup, copy share link, and print.
 
+### Studio tour
+
+| Dark | Light |
+| --- | --- |
+| <img src="docs/showcase/ui/ui-studio-dark.webp" alt="Ruled Studio, dark theme"> | <img src="docs/showcase/ui/ui-studio-light.webp" alt="Ruled Studio, light theme"> |
+| **Insert palette** — 40+ searchable blocks | **Export menu** — PDF, PNG, .txt, copy, share link, print |
+| <img src="docs/showcase/ui/ui-insert-palette.webp" alt="Insert palette with category filter chips and block cards"> | <img src="docs/showcase/ui/ui-export-menu.webp" alt="Export split button menu open"> |
+| **Keyboard shortcuts** (`?`) | **Living style guide** (`docs/design-system.html`) |
+| <img src="docs/showcase/ui/ui-shortcuts.webp" alt="Keyboard shortcuts overlay"> | <img src="docs/showcase/ui/ui-design-system.webp" alt="Design system style guide page"> |
+
+<p align="center">
+  <img src="docs/showcase/ui/ui-mobile-dark.webp" alt="Ruled Studio on a phone, dark theme, Pages tab" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/showcase/ui/ui-mobile-light.webp" alt="Ruled Studio on a phone, light theme, Style tab" width="260">
+</p>
+<p align="center"><sub>Phone layout: Editor / Pages / Style tabs.</sub></p>
+
 ### Showcase
 
 Every image below is real output from the running studio.
 
-![ScriptForge Studio showing a three-column A3 cheat sheet with organic chemistry, timing waveforms, B-tree, Venn diagram, 3D surface and live style controls](docs/showcase/studio-a3.webp)
+![The earlier ScriptForge studio showing a three-column A3 cheat sheet with organic chemistry, timing waveforms, B-tree, Venn diagram, 3D surface and live style controls](docs/showcase/studio-a3.webp)
 
 `@page size=a3-landscape cols=3` — floating text wrap, side-by-side figure shelves, timing
 waveforms, pointer arrows, a B-tree, linked list, Venn diagram, Hasse lattice, chair and
@@ -600,7 +636,9 @@ construct — is in [`docs/notes-authoring.md`](docs/notes-authoring.md).
 ## Design system
 
 The UI is styled by one dependency-free stylesheet, [`assets/styles/design-system.css`](assets/styles/design-system.css):
-tokens (`:root`), base, `.sf-*` components, utilities and print rules. `assets/styles/app.css`
+tokens (`:root`), base, `.sf-*` components, utilities, resizable panels and print rules.
+Everything derives from three base tokens — `--ink`, `--paper` and the accent — and one
+`--radius`; the light theme only swaps the roles. `assets/styles/app.css`
 only styles JS-generated markup (page canvases, insert palette, expanded canvas) and uses the
 same tokens.
 
@@ -616,15 +654,16 @@ licence), so there is no CDN dependency.
 
 ## Deploy
 
-ScriptForge is a static site: **no build command, and the output directory is the repository
+Ruled Studio is a static site: **no build command, and the output directory is the repository
 root.**
 
 ### GitHub Pages (included workflow)
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) uploads the repo root and
-deploys it on every push to `main` (or manually via **Run workflow**).
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `npm run verify` and
+`npm run verify:notes`, then assembles only the website files and deploys them on every push
+to `main` (or manually via **Run workflow**). It is free on public repositories.
 
-1. Push this repository to GitHub.
+1. Push this repository to GitHub. On a fork, open the **Actions** tab and enable workflows.
 2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Push to `main` (or run the workflow from the **Actions** tab).
 4. The studio is served at `https://<user>.github.io/<repo>/` — for this fork,

@@ -37,7 +37,7 @@ async function bootScriptForge() {
     console.info(
         '%c Ruled Studio %c offline handwritten notes • fork of ScriptForge by @shyler-web ',
         'background:#121212;color:#f2f0ea;font-weight:800;padding:2px 6px;border-radius:6px 0 0 6px',
-        'background:#FF4F2B;color:#121212;padding:2px 6px;border-radius:0 6px 6px 0'
+        'background:#DC8D74;color:#121212;padding:2px 6px;border-radius:0 6px 6px 0'
     );
 
     captureDefaults();

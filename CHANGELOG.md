@@ -6,6 +6,13 @@ Fork of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scrip
 
 ### Added
 
+- New brand, **Ruled Studio**: minimalist mark, wordmark, banners and favicon
+  (`assets/brand/ruled-*.svg`). The ScriptForge engine, notation, MCP and skill names are
+  unchanged for compatibility.
+- Flat dual-tone UI (ink `#121212` + paper `#f2f0ea`) with one terracotta accent tuned per
+  theme for WCAG AAA (`#dc8d74` dark, `#833721` light) and a single `--radius` for every item.
+- Resizable, collapsible panels (`src/ui/panels.js`), remembered per browser.
+- UI screenshots in `docs/showcase/ui/` and a deploy workflow gated by the verify suites.
 - Token-based design system (`assets/styles/design-system.css`, `.sf-*` components), with
   rules in `docs/DESIGN-SYSTEM.md` and a living style guide in `docs/design-system.html`.
 - Dark and light themes (header toggle, `Shift`+`T`, follows system preference, saved).
@@ -19,6 +26,7 @@ Fork of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scrip
 
 - Faster rendering: zoom without re-render (~200 ms to ~33 ms per step), debounced typing,
   cached noise/rough canvases, fonts loaded before first render, deferred notes loading.
+- Notes library uses relative paths so it works under a GitHub Pages sub-path.
 - README rewritten with fork notice, quick start, shortcuts, deploy and testing guides.
 
 ### Removed

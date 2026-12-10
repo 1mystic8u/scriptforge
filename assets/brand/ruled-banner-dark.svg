@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="Ruled Studio — write the idea, rule the notes.">
+  <rect width="1280" height="400" fill="#121212"/>
+  <!-- notebook ruling -->
+  <g stroke="#232323" stroke-width="1.5">
+    <path d="M0 96h1280M0 144h1280M0 192h1280M0 240h1280M0 288h1280M0 336h1280"/>
+  </g>
+  <path d="M120 0v400" stroke="#DC8D74" stroke-width="3"/>
+  <!-- mark -->
+  <rect x="176" y="120" width="112" height="112" rx="24" fill="none" stroke="#F2F0EA" stroke-width="7"/>
+  <path d="M220 162h44M220 190h44" stroke="#F2F0EA" stroke-width="7" stroke-linecap="round"/>
+  <path d="M206 140v72" stroke="#DC8D74" stroke-width="7" stroke-linecap="round"/>
+  <text x="320" y="222" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="120" font-weight="800" letter-spacing="-5" fill="#F2F0EA">Ruled</text>
+  <text x="694" y="222" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="26" font-weight="600" letter-spacing="6" fill="#F2F0EA" opacity="0.6">STUDIO</text>
+  <text x="178" y="296" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600" fill="#F2F0EA" opacity="0.85">Write the idea. Rule the notes. Handwritten math, diagrams &amp; PDFs, offline.</text>
+</svg>

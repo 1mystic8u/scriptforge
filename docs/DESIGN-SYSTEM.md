@@ -12,11 +12,12 @@ The UI is made of **two base colours and one accent**. Nothing else.
 | --- | --- | --- |
 | `--ink` | `#121212` | charcoal; dark-theme background, light-theme text |
 | `--paper` | `#f2f0ea` | warm off-white; dark-theme text, light-theme background |
-| `--accent` (`--vermilion`) | `#ff4f2b` | "margin vermilion", the red margin line of a ruled notebook |
+| `--accent` → `--terracotta` | `#dc8d74` | "margin terracotta" in the dark theme (ink text on it: 7.2:1) |
+| `--accent` → `--terracotta-deep` | `#833721` | the same hue for the light theme (paper text on it: 7.3:1) |
 
-- Dark theme: `--bg: var(--ink)`, `--fg: var(--paper)`. Light theme (`html[data-theme="light"]`) swaps the two roles. The accent keeps its hex in both themes; only `--accent-text` (accent used as *text*) deepens to `#c2300f` on paper for 4.5:1.
+- Dark theme: `--bg: var(--ink)`, `--fg: var(--paper)`. Light theme (`html[data-theme="light"]`) swaps the two roles. The accent is one hue tuned per theme so every use meets WCAG AAA: accent fills, text on fills (`--on-accent`) and accent text (`--accent-text`) are all ≥ 7:1, and fills are well above the 3:1 non-text minimum against the background.
 - Every grey is derived: `color-mix(in srgb, var(--fg) N%, var(--bg))` (`--surface-*`, `--border*`, `--text-2..4`). Do not introduce a new grey or any other hue.
-- Accent use is sparing and always flat: primary CTA fill (ink text on it, 5.7:1), active chip, active tab underline, range fill, switch-on, active ink-swatch ring, focus ring, the logo margin line, link hover. Never as a background wash, gradient or glow.
+- Accent use is sparing and always flat: primary CTA fill (`--on-accent` text on it, ≥ 7:1), active chip, active tab underline, range fill, switch-on, active ink-swatch ring, focus ring, the logo margin line, link hover. Never as a background wash, gradient or glow.
 - Status colours (`--success`, `--warn`, `--danger`) are desaturated and appear only in toasts and notices.
 - `--blue/--sage/--lime/--sand/--rose/--lav` still exist for compatibility but map to a grey. **Category is expressed by marker shape** (circle, diamond, square, triangle), never by colour.
 - Ink swatches and the style-preset ink dots show the actual pen colour. That is content, not UI chrome.
