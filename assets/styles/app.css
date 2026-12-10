@@ -133,7 +133,7 @@
     align-items: center;
     gap: var(--sp-6);
     background-color: var(--surface-0);
-    background-image: radial-gradient(circle, #2e2e2e 1px, transparent 1.2px);
+    background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.2px);
     background-size: 20px 20px;
 }
 .expanded-page {

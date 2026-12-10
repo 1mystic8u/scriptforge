@@ -6,6 +6,7 @@
 
 import { PRESETS } from './data/presets.js';
 import { initEvents } from './ui/events.js';
+import { initTheme } from './ui/theme.js';
 import { applyStylePreset, loadPreset, enableRendering } from './ui/controls.js';
 import { initNotes } from './ui/notes.js';
 import { captureDefaults, restoreSaved, armAutosave } from './ui/persist.js';
@@ -39,6 +40,7 @@ async function bootScriptForge() {
     );
 
     captureDefaults();
+    initTheme();
     initEvents();
 
     const docInput = document.getElementById('docInput');

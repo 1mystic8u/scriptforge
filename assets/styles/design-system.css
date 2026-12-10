@@ -25,6 +25,12 @@
   --border: #2a2a2a;
   --border-strong: #383838;
   --border-dashed: #3a3a3a;
+  --border-hover: #4a4a4a;
+
+  /* decorative */
+  --grid-dot: #2e2e2e;
+  --scrollbar-hover: #3c3c3c;
+  --swatch-edge: rgba(255, 255, 255, 0.22);
 
   /* text (contrast on --bg: 1 = 16:1, 2 = 7.6:1, 3 = 5.3:1; 4 is decorative only) */
   --text-1: #ededed;
@@ -119,6 +125,66 @@
   interpolate-size: allow-keywords;
 }
 
+/* 1b. LIGHT THEME --------------------------------------------------------
+   Same token names, warm-paper values. Toggled by html[data-theme="light"]
+   (set before first paint by the inline script in index.html). Accents are
+   deepened so text in them keeps >= 4.5:1 on the light surfaces. */
+html[data-theme="light"] {
+  --bg: #f4f3ef;
+  --surface-0: #ecebe6;
+  --surface-1: #fbfaf7;
+  --surface-2: #ffffff;
+  --surface-3: #f0efea;
+  --surface-4: #e7e6e0;
+  --overlay: rgba(20, 20, 18, 0.42);
+
+  --border: #e0ded7;
+  --border-strong: #cfcdc5;
+  --border-dashed: #cbc9c0;
+  --border-hover: #b9b7ae;
+
+  --grid-dot: #d6d4cc;
+  --scrollbar-hover: #c4c2ba;
+  --swatch-edge: rgba(0, 0, 0, 0.18);
+
+  --text-1: #1a1a18;
+  --text-2: #4d4c47;
+  --text-3: #66655f;
+  --text-4: #8f8e87;
+
+  --primary: #4e6a1f;
+  --primary-hover: #5c7b26;
+  --primary-press: #435c1a;
+  --primary-ink: #ffffff;
+
+  --blue: #2f6295;
+  --sage: #2f6f53;
+  --lime: #4e6a1f;
+  --sand: #8a5a16;
+  --rose: #9c3f5c;
+  --lav: #5a4c9e;
+
+  --success: #2c7a47;
+  --warn: #8a5e00;
+  --danger: #b03a3a;
+
+  --shadow-1: 0 1px 2px rgba(20, 20, 18, 0.08);
+  --shadow-2: 0 6px 16px rgba(20, 20, 18, 0.10);
+  --shadow-3: 0 18px 48px rgba(20, 20, 18, 0.16);
+  --shadow-paper: 0 14px 34px -14px rgba(20, 20, 18, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.06);
+
+  color-scheme: light;
+}
+
+/* Theme toggle: show the icon for the theme you would switch to. */
+.sf-theme-icon--light { display: none; }
+html[data-theme="light"] .sf-theme-icon--light { display: block; }
+html[data-theme="light"] .sf-theme-icon--dark { display: none; }
+/* Smooth colour change only while switching (class set by theme.js). */
+html.sf-theme-switching, html.sf-theme-switching * {
+  transition: background-color var(--dur-3) var(--ease-io), border-color var(--dur-3) var(--ease-io), color var(--dur-3) var(--ease-io) !important;
+}
+
 /* 2. RESET & BASE ------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -148,7 +214,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: var(--r-pill); border: 2px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: #3c3c3c; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); background-clip: content-box; }
 
 /* 3. REDUCED MOTION ----------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
@@ -199,7 +265,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 }
 .sf-statusbar > * { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .sf-statusbar .sf-status-end { margin-left: auto; }
-.sf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(143, 209, 158, 0.15); flex: none; }
+.sf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 18%, transparent); flex: none; }
 
 @media (min-width: 1024px) {
   html, body { height: 100%; overflow: hidden; }
@@ -235,7 +301,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out),
               color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
-.sf-btn:hover { background: var(--surface-4); border-color: #4a4a4a; }
+.sf-btn:hover { background: var(--surface-4); border-color: var(--border-hover); }
 .sf-btn:active { transform: translateY(1px); }
 .sf-btn:disabled, .sf-btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 .sf-btn--primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
@@ -258,7 +324,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .sf-btn-group > .sf-btn:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
 .sf-btn-group > .sf-btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .sf-btn-group > .sf-btn--primary + .sf-btn--primary,
-.sf-btn-group > .sf-menu .sf-btn--primary { border-left-color: rgba(20, 20, 20, 0.35); }
+.sf-btn-group > .sf-menu .sf-btn--primary { border-left-color: color-mix(in srgb, var(--primary-ink) 35%, transparent); }
 .sf-btn-group > .sf-menu > .sf-btn { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
 
 /* card & panel */
@@ -316,7 +382,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent);
   border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
-.sf-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--text-2)); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28); flex: none; }
+.sf-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--text-2)); box-shadow: 0 0 0 1px var(--swatch-edge); flex: none; }
 .sf-chip-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
 /* swatch */
@@ -328,14 +394,14 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 }
 .sf-swatch::before {
   content: ''; width: 22px; height: 22px; border-radius: 50%; background: var(--ink, #888);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 2px var(--surface-1), 0 0 0 3px var(--border-strong);
+  box-shadow: inset 0 0 0 1px var(--swatch-edge), 0 0 0 2px var(--surface-1), 0 0 0 3px var(--border-strong);
   transition: box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
 .sf-swatch:hover { background: var(--surface-2); color: var(--text-1); }
 .sf-swatch:hover::before { transform: scale(1.06); }
 .sf-swatch.is-active, .sf-swatch[aria-pressed="true"] { color: var(--text-1); background: var(--surface-2); border-color: var(--border-strong); }
 .sf-swatch.is-active::before, .sf-swatch[aria-pressed="true"]::before {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 2px var(--surface-2), 0 0 0 4px var(--primary);
+  box-shadow: inset 0 0 0 1px var(--swatch-edge), 0 0 0 2px var(--surface-2), 0 0 0 4px var(--primary);
 }
 
 /* fields */
@@ -348,7 +414,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 }
 .sf-field, .sf-select { height: var(--control-h); padding: 0 10px; font-size: var(--fs-sm); }
 .sf-field::placeholder, .sf-textarea::placeholder { color: var(--text-4); }
-.sf-field:hover, .sf-select:hover, .sf-textarea:hover { border-color: #4a4a4a; }
+.sf-field:hover, .sf-select:hover, .sf-textarea:hover { border-color: var(--border-hover); }
 .sf-field:focus-visible, .sf-select:focus-visible, .sf-textarea:focus-visible {
   outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
 }
@@ -567,7 +633,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
   padding: var(--sp-4) var(--sp-3) var(--sp-6); overflow: visible; overscroll-behavior: contain;
   background-color: var(--surface-0);
-  background-image: radial-gradient(circle, #2e2e2e 1px, transparent 1.2px); background-size: 20px 20px;
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.2px); background-size: 20px 20px;
   border-radius: 0 0 var(--r-lg) var(--r-lg);
 }
 .sf-canvas-stage { width: 100%; display: flex; flex-direction: column; align-items: center; }
@@ -594,6 +660,10 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .sf-text-2 { color: var(--text-2); }
 .sf-text-3 { color: var(--text-3); }
 .sf-hide-sm { display: initial; }
+/* Very narrow phones: icon-only labels so the header never overflows. */
+@media (max-width: 419px) {
+  .sf-hide-xs { display: none !important; }
+}
 @media (max-width: 639px) {
   .sf-hide-sm { display: none !important; }
   .sf-header { gap: var(--sp-1); padding: 0 var(--sp-3); }

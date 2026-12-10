@@ -6,9 +6,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shyler-web/scriptforge-handwriting/releases"><img src="https://img.shields.io/badge/release-v1.2.0-4f46e5" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <a href="https://github.com/shyler-web/scriptforge-handwriting"><img src="https://img.shields.io/badge/Star_on_GitHub-181717?logo=github&logoColor=white" alt="Star ScriptForge on GitHub"></a>
+  <a href="https://github.com/shyler-web/scriptforge-handwriting"><img src="https://img.shields.io/badge/fork_of-shyler--web%2Fscriptforge--handwriting-181717?logo=github&logoColor=white" alt="Fork of shyler-web/scriptforge-handwriting"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0%20%2B%20fork-4f46e5" alt="Version"></a>
+  <img src="https://img.shields.io/badge/build_step-none-brightgreen" alt="No build step">
 </p>
 
 ScriptForge is a browser-native compiler for handwritten notebook pages. You write a
@@ -20,13 +21,28 @@ key, no drawing tablet.
 It is a study-guide engine, an engineering-diagram compiler and an AI-native note format
 in one package.
 
-[**▶ Try the live studio**](https://shyler-web.github.io/scriptforge-handwriting/) ·
+[**▶ Try the live studio**](https://1mystic8u.github.io/scriptforge/) ·
 [**Authoring guide**](docs/notes-authoring.md) ·
+[**Design system**](docs/DESIGN-SYSTEM.md) ·
 [**Agent skill**](skills/scriptforge-notes/SKILL.md) ·
 [**MCP setup**](#use-it-from-an-agent) ·
 [**Changelog**](CHANGELOG.md)
 
-<p align="center"><sub>If ScriptForge is useful to you, <a href="https://github.com/shyler-web/scriptforge-handwriting"><strong>give it a star</strong></a> — it took a lot of work, and it helps more students find it.</sub></p>
+> The live link works once GitHub Pages is enabled for this fork (see [Deploy](#deploy)).
+
+## Fork notice
+
+This repository, [1mystic8u/scriptforge](https://github.com/1mystic8u/scriptforge), is a
+**fork** of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting)
+(live upstream studio: [shyler-web.github.io/scriptforge-handwriting](https://shyler-web.github.io/scriptforge-handwriting/)).
+ScriptForge, its handwriting engine, sketch compiler, MCP server and notes format were
+created by **Kanhaiya ([@shyler-web](https://github.com/shyler-web))** and are used here under
+the MIT licence — all credit for the core project belongs to the original author. If you
+like ScriptForge, please star the [upstream repository](https://github.com/shyler-web/scriptforge-handwriting).
+
+This fork keeps the rendering core intact and adds a redesigned studio, a token-based design
+system, faster interaction, autosave and share links, and refreshed documentation. See
+[What's new in this fork](#whats-new-in-this-fork).
 
 <p align="center">
   <img src="docs/showcase/hero-triptych.webp" alt="Three real ScriptForge notebook pages: organic chemistry, computer systems, and physics" width="100%">
@@ -39,13 +55,96 @@ in one package.
 
 ## Watch the demo
 
-[![Watch the 110-second ScriptForge demo](docs/demo/scriptforge-demo-poster.webp)](https://shyler-web.github.io/scriptforge-handwriting/docs/demo/scriptforge-demo.mp4)
+[![Watch the 110-second ScriptForge demo](docs/demo/scriptforge-demo-poster.webp)](docs/demo/scriptforge-demo.mp4)
 
 110 seconds · 1080p · captions only · no audio
 
 ---
 
-## What makes it different
+## Contents
+
+- [Fork notice](#fork-notice)
+- [What's new in this fork](#whats-new-in-this-fork)
+- [Quick start](#quick-start)
+- [Features overview](#features-overview)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [The language in 60 seconds](#the-language-in-60-seconds)
+- [The universal sketch engine](#the-universal-sketch-engine)
+- [From notes to wall charts](#from-notes-to-wall-charts)
+- [Built for agents](#built-for-agents)
+- [Use it from an agent](#use-it-from-an-agent)
+- [Document grammar](#document-grammar)
+- [Design system](#design-system)
+- [Deploy](#deploy)
+- [Project structure](#project-structure)
+- [Testing](#testing)
+- [Security and privacy](#security-and-privacy)
+- [Known limitations](#known-limitations)
+- [License and credits](#license-and-credits)
+
+---
+
+## What's new in this fork
+
+**Design and layout**
+
+- **Token-based design system** — [`assets/styles/design-system.css`](assets/styles/design-system.css)
+  is the single source of styling (`.sf-*` components, tokens for colour, spacing, type,
+  motion). Tailwind has been removed; there is no CSS build step.
+- **Dark and light themes** — toggle in the header or press `Shift`+`T`. Follows your system
+  preference by default and remembers your choice.
+- **Redesigned studio** — header with **Templates** and **Import** menus, **Inspect**, theme
+  toggle, **Shortcuts** and an **Export PDF** split button (PNG, Download .txt, Copy markup,
+  Copy share link, Print); editor / canvas / style panels; collapsible style sections; and a
+  status bar showing glyphs, words, pages, render time, zoom and save state.
+- **Fully offline icons** — an inline SVG sprite replaces the Lucide CDN.
+- **Accessibility pass** — labelled controls, `aria-pressed` toggles, menu roles, focus rings,
+  reduced-motion support; plus a print stylesheet that prints only the page canvases.
+
+**Performance**
+
+- Zoom is a CSS transform with no re-render (roughly 200 ms to 33 ms per step).
+- Typing is debounced; noise and Rough.js canvases are cached.
+- Fonts load before the first render; the notes library loads when the browser is idle.
+
+**Features**
+
+- **Autosave and restore** of your text and every control (localStorage).
+- **Share links** — the document is compressed into the URL (`#doc=…`); open the link to load it.
+- **Keyboard shortcuts** with a `?` help overlay.
+- **Drag and drop** a `.txt` file onto the editor to load it.
+- Toasts, **Reset all**, word count, and a **PWA** manifest + service worker (registered on
+  https only).
+
+**Documentation and deployment**
+
+- This README, [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md), the living style guide
+  [`docs/design-system.html`](docs/design-system.html) and a changelog entry.
+- GitHub Pages deployment via the included Actions workflow.
+
+---
+
+## Quick start
+
+Requires **Node.js 18+**. There are no runtime dependencies and **no build step**.
+
+```bash
+git clone https://github.com/1mystic8u/scriptforge.git
+cd scriptforge
+npm start
+# open http://localhost:8000
+```
+
+`npm run dev` is an alias for `npm start`. Any static server rooted at the project directory
+also works (`python3 -m http.server 8000`, `npx serve .`). Native ES modules require HTTP;
+opening `index.html` as a `file://` URL will not work.
+
+The studio boots with a demo notebook (or your autosaved document). Edit the markup, use
+**Insert Diagram / Block**, pick a template, tweak the style panel, then export.
+
+---
+
+## Features overview
 
 | Ordinary note tool | ScriptForge |
 |---|---|
@@ -56,49 +155,11 @@ in one package.
 | Cloud rendering and accounts | 100% local rendering, local PDF compilation, local notes |
 | AI generates a wall of text | Agents write validated DSL through an MCP server |
 
-The result is not a screenshot of handwriting. It is vector ink generated from geometry:
-each glyph, rule line, graph edge and hatching stroke is sampled with a deterministic seed,
-so the same document can be reproduced exactly — or resampled with one click.
+The output is vector ink generated from geometry: each glyph, rule line, graph edge and
+hatching stroke is sampled with a deterministic seed, so the same document can be reproduced
+exactly — or resampled with one click.
 
----
-
-## Why I built this
-
-When I asked an AI to explain something, I usually got a wall of text. Ask for a diagram
-and I got blocky architecture boxes; ask for anything else and it reached for SVG, which
-burned tokens fast and still did not look like the page I actually revise from.
-
-Handwriting is a compression format. A small page can hold a derivation, a free-body
-diagram, a timing waveform and the one sentence that makes it click. ScriptForge exists so
-a human or an agent can write the idea in plain text and get that page back — offline,
-deterministic and editable.
-
----
-
-## Contents
-
-- [Watch the demo](#watch-the-demo)
-- [Why I built this](#why-i-built-this)
-- [What you can build](#what-you-can-build)
-- [Showcase](#showcase)
-- [The language in 60 seconds](#the-language-in-60-seconds)
-- [The universal sketch engine](#the-universal-sketch-engine)
-- [From notes to wall charts](#from-notes-to-wall-charts)
-- [Built for agents](#built-for-agents)
-- [Studio features](#studio-features)
-- [Quick start](#quick-start)
-- [Use it from an agent](#use-it-from-an-agent)
-- [CLI](#cli)
-- [Document grammar](#document-grammar)
-- [Architecture](#architecture)
-- [Verification](#verification)
-- [Security and privacy](#security-and-privacy)
-- [Known limitations](#known-limitations)
-- [Provenance](#provenance)
-
----
-
-## What you can build
+### What you can build
 
 | Domain | What ScriptForge draws |
 |---|---|
@@ -115,30 +176,62 @@ deterministic and editable.
 The **Demos** bar in the studio loads five complete examples: Spatial Cheat Sheet, Organic
 Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 
----
 
-## Showcase
+### Studio features
 
-Every image below is real output from the running ScriptForge studio — not a mockup,
-not a design file, not a screenshot of a different app.
+- **Live compile** — edit the document and pages re-render immediately (debounced).
+- **Insert palette** — 44 searchable presets across Math, Diagrams, Layouts, CS & Systems,
+  Chemistry, Discrete, Physics, 3D & Calculus, Page and Text.
+- **Templates menu** — five complete examples: Spatial Cheat Sheet, Organic Chemistry,
+  CS Systems, Physics & Optics, 3D & Calculus.
+- **Expanded canvas** — click any page or **Expand** for a full-screen stack of every page.
+- **Style presets** — Classic Blue, Engineering Grid, Pencil Draft, Cornell Focus, Red Pen
+  and Clean Print, with full control over ink, paper, hand font, tilt, grain, shadow and
+  vignette in collapsible sections.
+- **Inspect** — highlights glyph bounding boxes and per-character warp seeds, slant deltas
+  and scale matrices to prove no two glyphs are clones.
+- **Image tracer (Alpha)** — upload a diagram; Zhang–Suen thinning and RDP simplification
+  turn it into single-pass pen strokes, fully offline (Import menu).
+- **Notes library** — load public notes or local private notes written through MCP/CLI.
+- **Export** — true multi-page PDF 1.4 built in the browser (one JPEG XObject per page),
+  current-page PNG, `.txt` download, copy markup, copy share link, and print.
 
-### One A3 page, three columns, every engine
+### Showcase
+
+Every image below is real output from the running studio.
 
 ![ScriptForge Studio showing a three-column A3 cheat sheet with organic chemistry, timing waveforms, B-tree, Venn diagram, 3D surface and live style controls](docs/showcase/studio-a3.webp)
 
 `@page size=a3-landscape cols=3` — floating text wrap, side-by-side figure shelves, timing
-waveforms, stack/heap pointer arrows, a B-tree, linked list, Venn diagram, Hasse lattice,
-chair and Newman chemistry, and a Painter-sorted 3D surface on a single page.
-
-### A4 two-column: calculus, linear algebra and ODEs
+waveforms, pointer arrows, a B-tree, linked list, Venn diagram, Hasse lattice, chair and
+Newman chemistry, and a Painter-sorted 3D surface on a single page.
 
 <p align="center">
   <img src="docs/showcase/3d-calculus.webp" alt="A two-column ScriptForge page showing a 3D saddle surface, 2x2 matrix shear, ODE slope field and midpoint Riemann sum" width="72%">
 </p>
 
-`@page size=a4-2col` — a 3D saddle mesh with hidden-line occlusion, a 2×2 matrix
-transformation grid, an RK4-integrated ODE slope field, and a midpoint Riemann sum with
-hatched partitions.
+`@page size=a4-2col` — a 3D saddle mesh with hidden-line occlusion, a matrix transformation
+grid, an RK4 ODE slope field and a midpoint Riemann sum.
+
+---
+
+## Keyboard shortcuts
+
+Press `?` in the studio for the same list.
+
+| Action | Shortcut |
+|---|---|
+| Export PDF | `Ctrl/⌘` + `S` |
+| Export PNG (current page) | `Ctrl/⌘` + `Shift` + `S` |
+| Insert block (palette) | `Ctrl/⌘` + `K` |
+| Expand canvas | `Ctrl/⌘` + `E` |
+| Re-render / re-roll seed | `Ctrl/⌘` + `Enter` |
+| Zoom in | `Ctrl/⌘` + `=` |
+| Zoom out | `Ctrl/⌘` + `-` |
+| Reset zoom | `Ctrl/⌘` + `0` |
+| Toggle light / dark theme | `Shift` + `T` |
+| Show shortcuts | `?` |
+| Close dialog / menu | `Esc` |
 
 ---
 
@@ -184,6 +277,7 @@ The complete grammar, options and examples live in
 [`skills/scriptforge-notes/SKILL.md`](skills/scriptforge-notes/SKILL.md).
 
 ---
+
 
 ## The universal sketch engine
 
@@ -309,6 +403,9 @@ renderers.
 
 ---
 
+
+---
+
 ## From notes to wall charts
 
 Page size is part of the document:
@@ -349,6 +446,7 @@ PDF export uses the active canvas aspect ratio, so A4, 2-column, A3 and wall-cha
 export correctly.
 
 ---
+
 
 ## Built for agents
 
@@ -391,53 +489,6 @@ matches the running build.
 
 ---
 
-## Studio features
-
-- **Live compile** — edit the document and pages re-render immediately.
-- **Insert palette** — 44 searchable presets across Math, Diagrams, Layouts, CS & Systems,
-  Chemistry, Discrete, Physics, 3D & Calculus, Page and Text.
-- **Expanded canvas** — click any page or **Expand** for a full-screen, scrollable stack of
-  every page.
-- **Five complete demos** — Spatial Cheat Sheet, Organic Chemistry, CS Systems, Physics &
-  Optics, 3D & Calculus.
-- **Style presets** — Classic Blue, Engineering Grid, Pencil Draft, Cornell Focus, Red Pen
-  and Clean Print, with full control over ink, paper, hand font, tilt, grain, shadow and
-  vignette.
-- **Zero-clone proof** — the inspector highlights glyph bounding boxes, per-character warp
-  seeds, slant deltas and scale matrices.
-- **Image tracer** — upload a diagram; Zhang–Suen 1px thinning and RDP simplification turn it
-  into single-pass pen strokes, fully offline.
-- **Notes library** — load public notes or local private notes written through MCP/CLI, with
-  live reload and an agent-skill download.
-- **CLI** — create, read, update, append, validate, delete and index notes from any terminal,
-  with public/private scopes and JSON output.
-- **PDF and PNG export** — true multi-page PDF 1.4 built in the browser, one JPEG XObject per
-  page, plus current-page PNG.
-
----
-
-## Quick start
-
-Requires **Node.js 18+**. There are no runtime dependencies.
-
-```bash
-npm run dev
-# open http://localhost:8000
-```
-
-Any static server rooted at the project directory works:
-
-```bash
-python3 -m http.server 8000
-# or
-npx serve .
-```
-
-The studio boots with a demo notebook. Edit the markup, use **Insert Diagram / Block**, switch
-canvas size, then export. Native ES modules require HTTP; opening `index.html` as a `file://`
-URL will not work.
-
----
 
 ## Use it from an agent
 
@@ -451,7 +502,7 @@ URL will not work.
   "mcp": {
     "scriptforge": {
       "type": "local",
-      "command": ["node", "/absolute/path/to/ScriptForge/mcp/server.mjs"],
+      "command": ["node", "/absolute/path/to/scriptforge/mcp/server.mjs"],
       "enabled": true
     }
   }
@@ -465,13 +516,14 @@ URL will not work.
   "mcpServers": {
     "scriptforge": {
       "command": "node",
-      "args": ["/absolute/path/to/ScriptForge/mcp/server.mjs"]
+      "args": ["/absolute/path/to/scriptforge/mcp/server.mjs"]
     }
   }
 }
 ```
 
-### CLI
+### Notes CLI
+
 
 The notes CLI works without an MCP client and has no dependencies beyond Node.js:
 
@@ -508,6 +560,7 @@ http://localhost:8000/?note=dsa/graphs/traversal
 http://localhost:8000/?note=private/scratch
 ```
 
+
 ---
 
 ## Document grammar
@@ -541,12 +594,59 @@ Hard rules:
 The full reference — every sketch command, graph parameter, page directive and math
 construct — is in [`docs/notes-authoring.md`](docs/notes-authoring.md).
 
+
 ---
 
-## Architecture
+## Design system
+
+The UI is styled by one dependency-free stylesheet, [`assets/styles/design-system.css`](assets/styles/design-system.css):
+tokens (`:root`), base, `.sf-*` components, utilities and print rules. `assets/styles/app.css`
+only styles JS-generated markup (page canvases, insert palette, expanded canvas) and uses the
+same tokens.
+
+- [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) — the rules: tokens only, `.sf-*` naming,
+  accent mapping, accessibility, motion and how to add a component.
+- [`docs/design-system.html`](docs/design-system.html) — the living style guide. Run
+  `npm start` and open `http://localhost:8000/docs/design-system.html`.
+
+Icons are an inline SVG sprite in `index.html` (paths from [Lucide](https://lucide.dev), ISC
+licence), so there is no CDN dependency.
+
+---
+
+## Deploy
+
+ScriptForge is a static site: **no build command, and the output directory is the repository
+root.**
+
+### GitHub Pages (included workflow)
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) uploads the repo root and
+deploys it on every push to `main` (or manually via **Run workflow**).
+
+1. Push this repository to GitHub.
+2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Push to `main` (or run the workflow from the **Actions** tab).
+4. The studio is served at `https://<user>.github.io/<repo>/` — for this fork,
+   <https://1mystic8u.github.io/scriptforge/>.
+
+The service worker only registers on https, so the PWA/offline caching is active on the
+deployed site and inactive on `http://localhost`.
+
+### Other free static hosts
+
+Cloudflare Pages, Netlify and Vercel all work with the same settings: connect the repository,
+leave the **build command empty** and set the **output / publish directory** to the repository
+root (`.`).
+
+---
+
+## Project structure
 
 ```text
-index.html                  Studio shell; delegated data-action UI.
+index.html                  Studio shell, icon sprite and delegated data-action UI.
+manifest.webmanifest        PWA manifest.
+sw.js                       Service worker (registered on https only).
 notes/                      Public notes + generated index.
 shared/note-format.mjs      Frontmatter parsing shared by browser and Node.
 mcp/
@@ -555,64 +655,57 @@ mcp/
   notes-store.mjs           Path-jailed CRUD, atomic writes, scoped indexes.
   note-schema.mjs           DSL validator grounded in the renderers.
 src/
-  main.js                   Boot and notes-library initialization.
-  core/                     Config, noise, state, render options.
+  main.js                   Boot, notes-library init, service-worker registration.
+  core/                     Config, noise, state, render options, event bus.
+  data/                     Static data (presets, templates).
+  pipeline/                 Render pipeline.
   render/
     page.js                 Multi-page compositor, wrapping and pagination.
     spatialLayout.js        Page presets, exclusion manager, collision solver.
-    sketch/                 Universal sketch compiler:
-      vecmath.js            Vectors, splines, hatching, 3D projection.
-      strokes.js            Parametric strokes and mechanical symbols.
-      layout.js             Trees, DAGs, graphs, anchors, arrow normalisation.
-      router.js             A* orthogonal and curved obstacle routing.
-      physics.js            Inclines, pulleys, optics, RK4 fields.
-      systems.js            Waveforms, lists, B-trees, memory, pipelines.
-      chemistry.js          Chains, stereobonds, chairs, Newman projections.
-      discrete.js           Venn shading, mappings, Hasse diagrams.
-      calculus3d.js         3D surfaces, Riemann sums, matrices, slope fields.
-      engine.js             Statement parser and unified renderer.
+    roughCache.js           Cached Rough.js canvases.
+    sketch/                 Universal sketch compiler (vecmath, strokes, layout, router,
+                            physics, systems, chemistry, discrete, calculus3d, engine).
     diagrams/               Tables, K-maps, circuits, automata, graphs, SVG.
     math/                   LaTeX parser, measure pass and 2D renderer.
     glyph.js, paper.js      Allographic glyphs, paper and camera realism.
     pdfExport.js            Client-side multi-page PDF 1.4 writer.
-  ui/                       Controls, events, insert palette, notes, tracer.
+  ui/                       Controls, events, menus, persistence (persist.js), share links
+                            (share.js), toasts, fonts, notes, insert palette, image tracer.
 scripts/
-  serve.mjs                 Zero-dependency static server.
+  serve.mjs                 Zero-dependency static server (`npm start`).
   notes-cli.mjs             MCP-free note operations.
-  verify-waves.mjs          Renderer, math, diagram and secret-leak checks.
-  verify-sketch.mjs         Universal sketch geometry and DSL tests.
-  verify-spatial.mjs        Placement, wrapping and cheat-sheet tests.
-  verify-skill.mjs          Guards the agent skill and download entry point.
-  verify-notes.mjs          Note store, validator and index tests.
-  verify-mcp.mjs            End-to-end MCP stdio smoke test.
-  qa/                       Headless-Chrome assertion suites.
-assets/                     Self-hosted fonts, design-system CSS (`assets/styles/design-system.css`), vendored Rough.js and brand marks.
-docs/                       Showcase renders and authoring guide.
+  build-notes-index.mjs     Regenerates the notes index.
+  verify-*.mjs              Node verification suites (see Testing).
+  qa/                       Headless-Chrome assertion suites and harness.
+assets/
+  styles/                   design-system.css, app.css, fonts.css.
+  fonts/, vendor/, brand/   Self-hosted fonts, vendored Rough.js, logos.
+docs/
+  DESIGN-SYSTEM.md          Design-system rules.
+  design-system.html        Living style guide.
+  notes-authoring.md        Full authoring reference.
+  showcase/, demo/          Real renders, demo video and poster.
 skills/scriptforge-notes/   Complete agent SKILL.md + maintenance checklist.
+.github/workflows/          GitHub Pages deployment.
 ```
 
 ---
 
-## Verification
+## Testing
 
 ```bash
 npm run verify          # renderer + sketch + spatial + skill guards
 npm run verify:notes    # note store, validator, MCP transport and indexes
 ```
 
-Individual suites:
+Individual suites: `npm run verify:sketch`, `npm run verify:spatial`, `npm run verify:skill`,
+or run `node scripts/verify-waves.mjs` directly.
+
+**Browser QA** drives headless Chrome against the running dev server. Start the server in one
+terminal, then run assertion suites in another:
 
 ```bash
-node scripts/verify-waves.mjs
-node scripts/verify-sketch.mjs
-node scripts/verify-spatial.mjs
-node scripts/verify-skill.mjs
-```
-
-Browser QA requires the dev server:
-
-```bash
-npm run dev
+npm start
 node scripts/qa/harness.mjs scripts/qa/wave1.assertions.js
 node scripts/qa/harness.mjs scripts/qa/wave2.assertions.js
 node scripts/qa/harness.mjs scripts/qa/wave3.assertions.js
@@ -621,24 +714,23 @@ node scripts/qa/harness.mjs scripts/qa/sketch.assertions.js
 QA_VIEWPORT=375,812 node scripts/qa/harness.mjs scripts/qa/mobile.assertions.js
 ```
 
-The UI uses a dependency-free design system (`assets/styles/design-system.css`, documented in `docs/DESIGN-SYSTEM.md` with a living style guide at `docs/design-system.html`); there is no CSS build step.
-
 ---
 
 ## Security and privacy
 
 - Rendering, pagination, PDF compilation, image tracing and note validation all run locally.
+- Autosave and theme preference are stored only in your browser's localStorage; share links
+  carry the document in the URL fragment, which is never sent to a server.
 - The MCP server has no network access, no shell access and no credentials. It reads and
   writes only inside `notes/`; path traversal and absolute paths are rejected.
 - Writes are capped at 256 KB, validated before they land and performed atomically.
-- `delete_note` requires `confirm: true`.
-- `notes/private/` and its index are git-ignored. Personal PDFs, notebooks, archives and
-  internal planning material are ignored too.
-- The image tracer is fully offline (1px Zhang–Suen centerline tracing). No API key is read
-  or stored.
-- Lucide icons load from a CDN and fail gracefully offline; everything else is self-hosted.
+  `delete_note` requires `confirm: true`.
+- `notes/private/` and its index are git-ignored, as are personal PDFs and notebooks.
+- The image tracer is fully offline. No API key is read or stored.
+- All fonts, icons and libraries are self-hosted; there are no CDN dependencies.
 
 ---
+
 
 ## Known limitations
 
@@ -653,20 +745,18 @@ The UI uses a dependency-free design system (`assets/styles/design-system.css`, 
 - The browser reader is read-only. Agents write notes through MCP or the CLI; the studio
   loads them and can export the rendered result.
 
+
 ---
 
-## Provenance
+## License and credits
 
-ScriptForge was split out of a single 2090-line HTML file. The split was verified
-pixel-identical against the original: rendered canvas bytes, interactive control behaviour
-and the image-to-diagram pipeline all match. Vendored assets retain their original licences;
-see `assets/vendor/rough.LICENSE`, `assets/fonts/OFL.txt` and `assets/fonts/NOTICE.md`.
+MIT. See [LICENSE](LICENSE). Copyright © 2026 **Kanhaiya**
+([@shyler-web](https://github.com/shyler-web)), the original author of ScriptForge
+([shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting)).
+Fork additions are released under the same licence; the original copyright and permission
+notice must be retained in all copies.
 
-## License and attribution
-
-MIT © 2026 **Kanhaiya** ([@shyler-web](https://github.com/shyler-web)). See [LICENSE](LICENSE).
-
-ScriptForge is an independent open-source project. If you build on it, a link back to the
-repository and the live studio is appreciated. Vendored fonts and Rough.js retain their
-original licences; see `assets/fonts/OFL.txt`, `assets/fonts/NOTICE.md` and
-`assets/vendor/rough.LICENSE`.
+ScriptForge was split out of a single 2090-line HTML file, verified pixel-identical against
+the original. Vendored assets retain their original licences; see `assets/vendor/rough.LICENSE`,
+`assets/fonts/OFL.txt` and `assets/fonts/NOTICE.md`. Icon paths are from
+[Lucide](https://lucide.dev) (ISC).

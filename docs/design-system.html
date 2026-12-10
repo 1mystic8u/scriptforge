@@ -67,6 +67,7 @@
 <header class="g-sec">
   <span class="sf-eyebrow is-lime"><span class="sf-marker sf-marker--circle"></span>Design system</span>
   <h1 class="g-title">ScriptForge UI kit</h1>
+  <button type="button" class="sf-btn sf-btn--sm" id="g-theme" aria-pressed="false" style="margin-bottom:var(--sp-3)">Preview light theme</button>
   <p class="sf-text-2" style="max-width:62ch">One stylesheet, <code class="mono">assets/styles/design-system.css</code>. Tokens first, then components in the <code class="mono">.sf-*</code> namespace. State is expressed with <code class="mono">.is-active</code>, <code class="mono">[aria-pressed]</code> and <code class="mono">[data-tone]</code>. Rules are in <code class="mono">docs/DESIGN-SYSTEM.md</code>.</p>
 </header>
 
@@ -250,15 +251,31 @@
     ['--border','Border'],['--border-dashed','Border dashed'],['--text-1','Text 1'],['--text-2','Text 2'],['--text-3','Text 3'],['--text-4','Text 4 (decor)'],
     ['--primary','Primary'],['--primary-ink','Primary ink'],['--blue','Blue'],['--sage','Sage'],['--lime','Lime'],['--sand','Sand'],['--rose','Rose'],['--lav','Lavender'],
     ['--success','Success'],['--warn','Warn'],['--danger','Danger']];
-  const cs = getComputedStyle(document.documentElement);
-  document.getElementById('g-colors').innerHTML = colors.map(([v,n]) =>
-    `<div class="g-chip"><i style="background:var(${v})"></i><div><b>${n}</b>${v}<br>${cs.getPropertyValue(v).trim()}</div></div>`).join('');
+  window.gRefresh = () => {
+    const cs = getComputedStyle(document.documentElement);
+    document.getElementById('g-colors').innerHTML = colors.map(([v,n]) =>
+      `<div class="g-chip"><i style="background:var(${v})"></i><div><b>${n}</b>${v}<br>${cs.getPropertyValue(v).trim()}</div></div>`).join('');
+  };
+  window.gRefresh();
   document.getElementById('g-icons').innerHTML = [...document.querySelectorAll('symbol')].map(s =>
     `<span class="sf-text-2" style="display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--font-mono);font-size:var(--fs-2xs)"><svg class="sf-icon" style="width:20px;height:20px" aria-hidden="true"><use href="#${s.id}"/></svg>${s.id.slice(2)}</span>`).join('');
   const mb = document.getElementById('g-menu-btn'), m = document.getElementById('g-menu');
   mb.addEventListener('click', () => { const o = m.classList.toggle('is-open'); mb.setAttribute('aria-expanded', o); });
   const r = document.getElementById('g4');
   r.addEventListener('input', () => { r.style.setProperty('--p', (r.value / r.max * 100) + '%'); document.getElementById('g4v').textContent = (+r.value).toFixed(2); });
+</script>
+<script>
+  // Preview both token sets: the light theme reuses every token name.
+  (function () {
+    var b = document.getElementById('g-theme'), root = document.documentElement;
+    b.addEventListener('click', function () {
+      var light = root.getAttribute('data-theme') !== 'light';
+      root.setAttribute('data-theme', light ? 'light' : 'dark');
+      b.setAttribute('aria-pressed', String(light));
+      b.textContent = light ? 'Preview dark theme' : 'Preview light theme';
+      if (window.gRefresh) window.gRefresh();
+    });
+  })();
 </script>
 </body>
 </html>

@@ -3,6 +3,7 @@
  * Wires both `data-action`/`data-arg` attributes and legacy global window callbacks.
  */
 
+import { toggleTheme } from './theme.js';
 import {
     scheduleRender,
     scheduleTypingRender,
@@ -82,6 +83,12 @@ function handleShortcut(e) {
     if (!mod && !e.altKey && key === '?' && !isTypingTarget(e.target)) {
         e.preventDefault();
         showShortcuts();
+    }
+
+    // Shift+T toggles light / dark (bare keys are ignored while typing).
+    if (!mod && !e.altKey && e.shiftKey && key.toLowerCase() === 't' && !isTypingTarget(e.target)) {
+        e.preventDefault();
+        toggleTheme();
     }
 }
 
@@ -268,6 +275,9 @@ export function initEvents() {
                 break;
             case 'resetAll':
                 resetAll();
+                break;
+            case 'toggleTheme':
+                toggleTheme();
                 break;
             case 'showShortcuts':
                 showShortcuts();
