@@ -1,5 +1,30 @@
 # Changelog
 
+## [Unreleased] - fork (1mystic8u/scriptforge)
+
+Fork of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting).
+
+### Added
+
+- Token-based design system (`assets/styles/design-system.css`, `.sf-*` components), with
+  rules in `docs/DESIGN-SYSTEM.md` and a living style guide in `docs/design-system.html`.
+- Dark and light themes (header toggle, `Shift`+`T`, follows system preference, saved).
+- Redesigned studio: Templates / Import menus, Export PDF split button (PNG, .txt, copy
+  markup, share link, print), collapsible style sections, status bar, offline SVG icon sprite.
+- Autosave/restore, `#doc=` share links, keyboard shortcuts with `?` overlay, drag-and-drop
+  `.txt`, toasts, Reset all, word count, print stylesheet, accessibility pass.
+- PWA manifest and service worker (https only).
+
+### Changed
+
+- Faster rendering: zoom without re-render (~200 ms to ~33 ms per step), debounced typing,
+  cached noise/rough canvases, fonts loaded before first render, deferred notes loading.
+- README rewritten with fork notice, quick start, shortcuts, deploy and testing guides.
+
+### Removed
+
+- Tailwind (and its build script) and the Lucide CDN dependency.
+
 ## [1.2.0] - 2026-11-05
 
 ### Added

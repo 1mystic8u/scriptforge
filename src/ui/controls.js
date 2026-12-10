@@ -7,17 +7,59 @@ import { state, setHandSeed, setInkKey, toggleInspectVariance } from '../core/st
 import { PRESETS } from '../data/presets.js';
 import { STYLE_PRESETS, DEFAULT_STYLE_PRESET } from '../data/style-presets.js';
 import { SNIPPETS, SNIPPET_CATEGORIES } from './snippets.js';
-import { renderFullPage } from '../render/page.js';
+import { renderFullPage, applyWrapperTransform } from '../render/page.js';
 import { exportMultiPagePdf, exportCurrentPagePng } from '../render/pdfExport.js';
+import { emitChange } from '../core/bus.js';
+import { showToast } from './toast.js';
+import { syncRangeFill, syncSliderLabel, sliderSuffix, setActiveState } from './controlSync.js';
+import { loadArchetypeFonts, isArchetypeLoaded } from './fonts.js';
 
 let renderFrameId = null;
+let typingTimer = null;
+let renderEnabled = false;
 let activeInsertCategory = 'All';
 
+const TYPING_DEBOUNCE_MS = 140;
+
+/** Opens the render gate once boot (fonts) is done; renders immediately. */
+export function enableRendering() {
+    renderEnabled = true;
+    flushRender();
+}
+
+/** rAF-coalesced render request. No-op until the boot gate opens. */
 export function scheduleRender() {
+    emitChange('render');
+    if (!renderEnabled) return;
     if (renderFrameId) cancelAnimationFrame(renderFrameId);
     renderFrameId = requestAnimationFrame(() => {
+        renderFrameId = null;
         renderFullPage();
     });
+}
+
+/** Typing path: wait for a short pause, then fall into the rAF-coalesced path. */
+export function scheduleTypingRender() {
+    emitChange('text');
+    if (typingTimer) clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+        typingTimer = null;
+        scheduleRender();
+    }, TYPING_DEBOUNCE_MS);
+}
+
+/** Cancels any pending render/debounce and renders synchronously with the latest text. */
+export function flushRender() {
+    if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+    if (renderFrameId) { cancelAnimationFrame(renderFrameId); renderFrameId = null; }
+    if (!renderEnabled) return;
+    renderFullPage();
+}
+
+/** After a font change, load its faces; re-render once if they were not ready. */
+export function ensureFontThenRender(family) {
+    if (!family || isArchetypeLoaded(family)) return;
+    loadArchetypeFonts(family).then(() => scheduleRender());
 }
 
 export function updateSlider(id, suffix = '') {
@@ -26,6 +68,8 @@ export function updateSlider(id, suffix = '') {
     if (el && valEl) {
         valEl.textContent = el.value + suffix;
     }
+    syncRangeFill(el);
+    // pageTilt feeds the spine/lighting pass drawn on the canvas, so it re-renders like any slider.
     scheduleRender();
 }
 
@@ -33,10 +77,12 @@ export function setInk(inkKey) {
     setInkKey(inkKey);
     document.querySelectorAll('.ink-btn').forEach(btn => {
         btn.classList.remove('ring-2', 'ring-indigo-400');
+        setActiveState(btn, false);
     });
     const activeBtn = document.getElementById('ink_' + inkKey);
     if (activeBtn) {
         activeBtn.classList.add('ring-2', 'ring-indigo-400');
+        setActiveState(activeBtn, true);
     }
     scheduleRender();
 }
@@ -54,6 +100,7 @@ export function toggleVarianceInspector() {
         btn.classList.toggle('bg-emerald-900/60', active);
         btn.classList.toggle('border-emerald-500', active);
         btn.classList.toggle('text-emerald-200', active);
+        setActiveState(btn, active);
     }
     if (legend) {
         legend.classList.toggle('hidden', !active);
@@ -68,11 +115,9 @@ export function loadPreset(key) {
         const pageMatch = editor.value.match(/^@page\b[^\n]*\bsize=([a-zA-Z0-9-]+)/m);
         const pageSelect = document.getElementById('pagePreset');
         if (pageMatch && pageSelect) pageSelect.value = pageMatch[1].toLowerCase();
-        scheduleRender();
+        flushRender();
     }
 }
-
-const SLIDER_SUFFIX = { slantAngle: '°' };
 
 /**
  * Applies a curated starting style. Every value remains editable afterwards;
@@ -93,8 +138,9 @@ export function applyStylePreset(key = DEFAULT_STYLE_PRESET) {
         if (!el) continue;
         el.value = String(value);
         const label = document.getElementById('val_' + id);
-        if (label) label.textContent = String(el.value) + (SLIDER_SUFFIX[id] || '');
+        if (label) label.textContent = String(el.value) + sliderSuffix(id);
     }
+    syncRangeFill();
 
     for (const [id, checked] of Object.entries(preset.checks || {})) {
         const el = document.getElementById(id);
@@ -112,7 +158,10 @@ export function applyStylePreset(key = DEFAULT_STYLE_PRESET) {
         btn.classList.toggle('border-slate-700', !active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('text-slate-200', !active);
+        setActiveState(btn, active);
     });
+    state.stylePreset = key;
+    if (font) ensureFontThenRender(preset.font);
 
     const hint = document.getElementById('stylePresetHint');
     if (hint) hint.textContent = preset.description;
@@ -134,7 +183,7 @@ export function insertAtCursor(insertStr) {
     editor.value = text.slice(0, start) + insertStr + text.slice(end);
     editor.selectionStart = editor.selectionEnd = start + insertStr.length;
     editor.focus();
-    scheduleRender();
+    flushRender();
 }
 
 export function insertSnippet(type) {
@@ -160,7 +209,7 @@ export function insertCustomImageTag() {
     if (editor && !editor.value.includes('[DIAGRAM: custom_image]')) {
         editor.value += '\n\n[DIAGRAM: custom_image]\n';
     }
-    scheduleRender();
+    flushRender();
 }
 
 // ---------------------------------------------------------------------------
@@ -197,7 +246,7 @@ export function renderInsertPalette() {
     if (!grid) return;
 
     if (catBar) {
-        catBar.innerHTML = '';
+        catBar.replaceChildren();
         for (const cat of SNIPPET_CATEGORIES) {
             const chip = document.createElement('button');
             chip.type = 'button';
@@ -216,7 +265,7 @@ export function renderInsertPalette() {
         return `${item.title} ${item.desc} ${item.category} ${item.id}`.toLowerCase().includes(query);
     });
 
-    grid.innerHTML = '';
+    grid.replaceChildren();
     if (items.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'insert-palette-empty';
@@ -261,7 +310,7 @@ export function insertPaletteSnippet(id) {
             editor.value = `${prefix}\n\n${editor.value}`;
             editor.selectionStart = editor.selectionEnd = prefix.length + 2;
             editor.focus();
-            scheduleRender();
+            flushRender();
         }
         closeInsertPalette();
         return;
@@ -283,7 +332,7 @@ export function openCanvasExpand() {
         .filter((cv) => !cv.closest('#canvasExpandModal'));
     if (canvases.length === 0) return;
 
-    stack.innerHTML = '';
+    stack.replaceChildren();
     const maxW = 1800;
     canvases.forEach((cv, idx) => {
         const scale = Math.min(1, maxW / Math.max(1, cv.width));
@@ -329,7 +378,7 @@ export async function downloadSkill() {
         setTimeout(() => URL.revokeObjectURL(url), 3000);
     } catch (err) {
         console.error('[ScriptForge] skill download failed:', err);
-        alert('Could not download the skill file. Make sure the studio server is running.');
+        showToast('Could not download the skill file. Make sure the studio server is running.', 'error', 4000);
     }
 }
 
@@ -340,7 +389,7 @@ export function closeCanvasExpand() {
         modal.classList.remove('open');
         modal.classList.add('hidden');
     }
-    if (stack) stack.innerHTML = '';
+    if (stack) stack.replaceChildren();
     document.body.style.overflow = '';
 }
 
@@ -349,15 +398,53 @@ export function toggleModal(id) {
     if (el) el.classList.toggle('hidden');
 }
 
-export function setZoom(delta) {
-    if (delta === 'reset') {
-        state.zoomLevel = 1.0;
-    } else {
-        state.zoomLevel = Math.max(0.65, Math.min(1.45, Number((state.zoomLevel + Number(delta)).toFixed(2))));
-    }
+/** Closes every open modal overlay (`.sf-modal`, plus the legacy ids). */
+export function closeAllModals() {
+    closeInsertPalette();
+    closeCanvasExpand();
+    document.querySelectorAll('.sf-modal:not(.hidden)').forEach((m) => m.classList.add('hidden'));
+    ['vlmModal', 'shortcutsModal'].forEach((id) => document.getElementById(id)?.classList.add('hidden'));
+}
+
+export function showShortcuts() {
+    document.getElementById('shortcutsModal')?.classList.remove('hidden');
+}
+
+export function closeShortcuts() {
+    document.getElementById('shortcutsModal')?.classList.add('hidden');
+}
+
+const ZOOM_MIN = 0.65;
+const ZOOM_MAX = 1.45;
+
+/** Sets an absolute zoom level (clamped). Pure CSS transform: no canvas re-render. */
+export function setZoomLevel(level) {
+    state.zoomLevel = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Number(Number(level).toFixed(2))));
+    applyWrapperTransform();
+    const pct = `${Math.round(state.zoomLevel * 100)}%`;
     const zoomLbl = document.getElementById('zoomLabel');
-    if (zoomLbl) zoomLbl.textContent = `${Math.round(state.zoomLevel * 100)}%`;
-    scheduleRender();
+    if (zoomLbl) zoomLbl.textContent = pct;
+    const statusZoom = document.getElementById('statusZoom');
+    if (statusZoom) statusZoom.textContent = pct;
+    emitChange('zoom');
+    return state.zoomLevel;
+}
+
+export function setZoom(delta) {
+    if (delta === 'reset') return setZoomLevel(1.0);
+    return setZoomLevel(state.zoomLevel + Number(delta));
+}
+
+/** Fits the page width to the preview panel width. */
+export function zoomFit() {
+    const panel = document.getElementById('panelPreview') || document.getElementById('pagesContainer')?.parentElement;
+    const canvas = document.querySelector('canvas.notebook-page-canvas:not(.hidden)');
+    if (!panel || !canvas || !canvas.offsetWidth) return state.zoomLevel;
+    const cs = getComputedStyle(panel);
+    const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const avail = panel.clientWidth - pad - 8;
+    if (avail <= 0) return state.zoomLevel;
+    return setZoomLevel(avail / canvas.offsetWidth);
 }
 
 export function switchMobileTab(tabName) {
@@ -383,13 +470,18 @@ export function switchMobileTab(tabName) {
         btn.classList.toggle('text-slate-300', !active);
         btn.classList.toggle('border-indigo-500', active);
         btn.classList.toggle('border-transparent', !active);
+        setActiveState(btn, active);
     });
 }
 
 export function exportCurrentPage() {
+    flushRender();
     exportCurrentPagePng();
+    showToast('PNG exported');
 }
 
 export function exportPdfDocument() {
+    flushRender();
     exportMultiPagePdf();
+    showToast('PDF exported');
 }
