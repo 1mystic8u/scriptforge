@@ -119,6 +119,23 @@ autosave and share links, and refreshed documentation. See
 - **Accessibility pass** — labelled controls, `aria-pressed` toggles, menu roles, focus rings,
   reduced-motion support; plus a print stylesheet that prints only the page canvases.
 
+**Rich notes: Markdown, HTML, TeX, SVG and Mermaid**
+
+Paste a note straight from Obsidian, GitHub or a course site and it renders by hand,
+diagrams included. See [Rich Markdown, HTML and diagrams](#rich-markdown-html-and-diagrams).
+
+- YAML frontmatter, GitHub callouts (`> [!NOTE]`, `> [!TIP]` …), nested and task lists,
+  `**bold**`, horizontal rules and `<details>` blocks.
+- GFM tables with inline math, re-ruled by hand.
+- Inline `<svg>` figures (`<div class="fig">` + `.fig-cap` captions) with CSS colour
+  variables mapped to pens and highlighters.
+- ` ```mermaid ` flowcharts, sequence, state, class and pie diagrams, laid out offline.
+- Extended TeX — matrices, `cases`, `aligned`, `\boxed`, `\dfrac`, `\Big(`, `\lVert`,
+  long arrows, `\( \)` / `\[ \]` — and mhchem chemistry with `\ce{…}`.
+- Boxed code blocks for YAML, Python and any other fenced language.
+
+<p align="center"><img src="docs/showcase/ui/rich-note.webp" alt="A Markdown lecture note with an SVG figure, callout, chemistry, cases, matrices and Mermaid diagrams rendered as handwriting" width="860"></p>
+
 **Performance**
 
 - Zoom is a CSS transform with no re-render (roughly 200 ms to 33 ms per step).
@@ -619,9 +636,38 @@ http://localhost:8000/?note=private/scratch
 | `[DIAGRAM: svg \| <svg …>…</svg>]` | Arbitrary SVG, re-inked by hand |
 | `[sketch: …]` | Multi-line declarative math/geometry scene |
 
+### Rich Markdown, HTML and diagrams
+
+Ordinary Markdown notes (for example ones exported from Obsidian, GitHub or a course site)
+render as they are. A normaliser turns them into the line grammar before layout:
+
+| Syntax | Result |
+|---|---|
+| YAML frontmatter (`title`, `summary`, `tags: [a, b]` or `- a` lists, `color`, `order`, …) | Stripped from the page; metadata kept |
+| `**bold**`, `__bold__`, `*em*`, `` `code` ``, `<b>`, `<i>`, `<code>`, `<br>` | Heavier pen for bold; other markers dropped |
+| `- item`, `* item`, `1. item`, `- [ ] task`, nested by indentation | Bullets, numbers and checkboxes with hanging indents |
+| `> quote`, `> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` | Margin bar; callouts get a labelled heading |
+| `---`, `***`, `<hr>` | Hand-drawn horizontal rule |
+| GFM pipe tables (alignment, inline `$math$`, `**bold**`) and HTML `<table>` | Hand-ruled table with wrapped cells |
+| `\( … \)`, `\[ … \]`, multi-line `$$` | Inline / display math |
+| `\begin{bmatrix}`, `pmatrix`, `cases`, `aligned`, `\boxed`, `\dfrac`, `\Big(`, `\lVert`, `\Longrightarrow`, `\underbrace{}_{}` | Extended TeX |
+| `\ce{2H2 + O2 -> 2H2O}`, `\pu{…}` (mhchem) | Chemical equations with labelled arrows |
+| `<div class="fig"><svg>…</svg><p class="fig-cap">…</p></div>` or a bare `<svg>` | SVG figure re-inked by hand, CSS `var(--blue)` etc. mapped to pens and highlighters, caption below |
+| `<details><summary>…</summary> … </details>` | Summary as a bold line, body shown expanded |
+| ` ```mermaid ` fence | Hand-drawn flowchart / graph, sequence, state, class or pie diagram |
+| ` ```yaml `, ` ```python `, any other fence | Boxed code block with a language tag and light syntax hints |
+| ` ```math ` / ` ```latex ` fence | Display math |
+
+The normalised forms are also valid directly: `[HR]`,
+`[DIAGRAM: mdtable | data=<url-encoded JSON {header, align, rows}>]`,
+`[DIAGRAM: code | lang=yaml | src=<url-encoded source>]`,
+`[DIAGRAM: mermaid | src=<url-encoded source>]` and
+`[DIAGRAM: svg | caption=<url-encoded text> | <svg …>…</svg>]`.
+Animations (`<animateMotion>` etc.), scripts and filters inside SVG are ignored.
+
 Hard rules:
 
-1. Display math is one line or a `$$` block; block content is collapsed before rendering.
+1. Display math is one line, a `$$` block or `\[ … \]`; block content is collapsed before rendering.
 2. Every inline `$` must close on the same line.
 3. A diagram block must start at the beginning of its own line and end with `]`.
 4. A diagram value may not contain a literal `|`; it is the parameter separator.
@@ -781,6 +827,9 @@ QA_VIEWPORT=375,812 node scripts/qa/harness.mjs scripts/qa/mobile.assertions.js
 - The Image Tracer is **Alpha**: it works best with high-contrast line art; complex photos and
   dense shading may produce rough or incomplete strokes.
 - The zero-clone inspector currently visualises the slant delta only.
+- Rich notes: Mermaid gantt, ER, journey, timeline, mindmap and gitGraph diagrams fall back to a
+  boxed code block; HTML `<img>` tags show a placeholder; SVG animations, clip paths and
+  patterns are ignored; combining accents in prose (x̂) are written beside the letter.
 - The browser reader is read-only. Agents write notes through MCP or the CLI; the studio
   loads them and can export the rendered result.
 

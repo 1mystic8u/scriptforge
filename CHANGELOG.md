@@ -2,6 +2,16 @@
 
 ## [Unreleased] - fork (1mystic8u/scriptforge)
 
+### Added — rich notes
+- Markdown/HTML normaliser: YAML frontmatter, callouts, nested/task lists, bold, rules,
+  `<details>`, GFM and HTML tables, inline `<svg>` figures with captions, code fences.
+- Mermaid renderer (flowchart/graph, sequence, state, class, pie) with offline layered layout.
+- Hand-ruled Markdown tables and boxed code blocks with light syntax hints.
+- Extended TeX (matrix environments, cases, aligned, boxed, sized delimiters, long arrows,
+  `\dfrac`/`\tfrac`, `\( \)` / `\[ \]`) and mhchem `\ce{}` / `\pu{}`.
+- SVG adapter rewrite: CSS variables, `<style>` rules, transforms, arcs, markers, captions.
+- `npm run verify:rich` and the `scripts/qa/fixtures/rich-note.md` fixture.
+
 Fork of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting).
 
 ### Added

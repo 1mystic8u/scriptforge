@@ -248,8 +248,9 @@ export function renderMdTable(ctx, rc, params, x, y, width, counter, opts, ink, 
                                 drawLabelOrMath(ctx, rc, `$${t.text}$`, tx, baseline, row.fs * 0.95 / 0.95, c, o);
                             } else {
                                 const isHead = ri === 0;
+                                const c0 = c.count;
                                 drawHandwrittenWord(ctx, t.text, tx, baseline, row.fs, c, o);
-                                if (t.bold || isHead) drawHandwrittenWord(ctx, t.text, tx + 0.6, baseline, row.fs, c, o);
+                                if (t.bold || isHead) { c.count = c0; drawHandwrittenWord(ctx, t.text, tx + 0.6, baseline, row.fs, c, o); }
                             }
                             if (t.strike) {
                                 rLine(rc, ctx, tx, baseline - row.fs * 0.28, tx + it.w, baseline - row.fs * 0.28,

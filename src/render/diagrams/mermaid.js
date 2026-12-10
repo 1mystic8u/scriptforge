@@ -13,7 +13,7 @@ import { drawHandwrittenWord } from '../glyph.js';
 import { rLine, rRect, rPolygon, rCircle, rEllipse, rCurve, rArc } from './primitives.js';
 import {
     renderCodeBlock, estimateCodeBlockHeight, decodeParam, counterOf, baseFont,
-    textWidth, drawText, withInk, strokeOpts, scaled, mathMetrics, splitMath
+    textWidth, drawText, drawRoundedBox, withInk, strokeOpts, scaled, mathMetrics, splitMath
 } from './codeblock.js';
 
 const MAX_NODES = 160;
@@ -886,7 +886,9 @@ function drawNode(ctx, rc, n, cx, cy, L, c, ink, so, oMain, oSec) {
             const first = y0 + (n.hHead - (n.lines.length - 1) * L.lh) / 2 + L.fs * 0.3 - 1;
             n.lines.forEach((ln, i) => {
                 const tw = textWidth(ln, L.fs);
+                const c0 = c.count;
                 drawText(ctx, rc, ln, cx - tw / 2, first + i * L.lh, L.fs, c, oMain);
+                c.count = c0;
                 drawText(ctx, rc, ln, cx - tw / 2 + 0.6, first + i * L.lh, L.fs, c, oMain);
             });
             let yy = y0 + n.hHead + 4 + n.mfs * 0.95;
@@ -902,12 +904,7 @@ function drawNode(ctx, rc, n, cx, cy, L, c, ink, so, oMain, oSec) {
 }
 
 function rcRounded(rc, ctx, x, y, w, h, r, o) {
-    const rad = Math.min(r, w / 2, h / 2);
-    const pts = [
-        [x + rad, y], [x + w - rad, y], [x + w, y + rad], [x + w, y + h - rad],
-        [x + w - rad, y + h], [x + rad, y + h], [x, y + h - rad], [x, y + rad], [x + rad, y]
-    ];
-    rCurve(rc, ctx, pts, o);
+    drawRoundedBox(ctx, rc, x, y, w, h, r, o);
 }
 
 function drawGraph(ctx, rc, L, ox, oy, c, ink, roughOpts, opts) {
@@ -1160,6 +1157,8 @@ function trySeq(M, width, fs) {
     if (!Number.isFinite(x0)) { x0 = 0; x1 = 10; }
     const pad = 4;
     const off = -x0 + pad;
+    notes.forEach((nt) => { nt.x0 += off; });
+    frames.forEach((f) => { f.x0 += off; f.x1 += off; });
     return {
         fs, lh, parts, pl, bw, hh, cx: cx.map((v) => v + off), msgs, notes, frames, acts, bottom,
         shiftX: off, width: x1 - x0 + 2 * pad, height: bottom + 6
@@ -1296,12 +1295,17 @@ function layoutPie(M, width, base) {
         const text = `${s.label} - ${ps}%${M.showData ? ` (${s.value})` : ''}`;
         return { ...s, pct, text, w: textWidth(text, fs) };
     });
+    const legW0 = Math.max(0, ...items.map((i) => i.w)) + 30;
+    if (legW0 > width - 40) {
+        items.forEach((it) => { it.lines = wrapLabel(it.text, fs, width - 70); it.w = linesWidth(it.lines, fs); });
+    }
+    items.forEach((it) => { if (!it.lines) it.lines = [it.text]; });
     const legW = Math.max(0, ...items.map((i) => i.w)) + 30;
     const titleH = M.title ? lh + 8 : 0;
     let r = Math.min(105, (width - legW - 36) / 2);
     let side = true;
     if (r < 55) { side = false; r = Math.max(30, Math.min(105, width / 2 - 16)); }
-    const legH = items.length * lh;
+    const legH = items.reduce((a, it) => a + it.lines.length, 0) * lh;
     const height = side
         ? titleH + Math.max(2 * r + 12, legH + 8) + 6
         : titleH + 2 * r + 14 + legH + 6;
@@ -1345,8 +1349,8 @@ function drawPie(ctx, rc, L, M, ox, oy, c, ink, roughOpts, opts) {
     L.items.forEach((it, i) => {
         const col = palette[i % palette.length];
         rRect(rc, ctx, lx, ly - L.fs * 0.75, 12, 12, { ...so, fill: col, fillStyle: 'solid', strokeWidth: baseW * 0.6, seed: c.count++ });
-        drawText(ctx, rc, it.text, lx + 20, ly, L.fs, c, oMain);
-        ly += L.lh;
+        it.lines.forEach((ln, k) => drawText(ctx, rc, ln, lx + 20, ly + k * L.lh, L.fs, c, oMain));
+        ly += L.lh * it.lines.length;
     });
 }
 
@@ -1416,9 +1420,9 @@ export function renderMermaid(ctx, rc, params, x, y, width, counter, opts, ink, 
         if (M.kind === 'pie') {
             drawPie(ctx, rc, L, M, x, y, c, inkP, roughOpts, o);
         } else if (M.kind === 'seq') {
-            const shiftX = 0;
             scaled(ctx, x, y, L.k, (isScaled) => {
-                drawSeq(ctx, rc, L, isScaled ? 0 : x + shiftX, isScaled ? 0 : y, c, inkP, roughOpts, o);
+                const extra = isScaled ? 0 : Math.max(0, (width - L.width) / 2);
+                drawSeq(ctx, rc, L, isScaled ? 0 : x + extra, isScaled ? 0 : y, c, inkP, roughOpts, o);
             });
         } else {
             scaled(ctx, x, y, L.k, (isScaled) => {

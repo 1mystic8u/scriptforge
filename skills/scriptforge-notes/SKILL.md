@@ -1,8 +1,8 @@
 ---
 name: scriptforge-notes
 description: Author, validate, update and render ScriptForge Studio handwritten notes, diagrams and declarative sketch scenes.
-version: 1.0.1
-updated: 2026-11-04
+version: 1.1.0
+updated: 2026-12-10
 maintainer: ScriptForge
 ---
 
@@ -119,6 +119,35 @@ A note is Markdown-like text. Supported constructs:
 | `[DIAGRAM: type \| key=value \| ...]` | Diagram block, alone on its line |
 | `[sketch:` … `]` | Multi-line declarative sketch scene |
 
+### Rich Markdown, HTML and diagrams
+
+Ordinary Markdown notes (for example ones exported from Obsidian, GitHub or a course site)
+render as they are. A normaliser turns them into the line grammar before layout:
+
+| Syntax | Result |
+|---|---|
+| YAML frontmatter (`title`, `summary`, `tags: [a, b]` or `- a` lists, `color`, `order`, …) | Stripped from the page; metadata kept |
+| `**bold**`, `__bold__`, `*em*`, `` `code` ``, `<b>`, `<i>`, `<code>`, `<br>` | Heavier pen for bold; other markers dropped |
+| `- item`, `* item`, `1. item`, `- [ ] task`, nested by indentation | Bullets, numbers and checkboxes with hanging indents |
+| `> quote`, `> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]` | Margin bar; callouts get a labelled heading |
+| `---`, `***`, `<hr>` | Hand-drawn horizontal rule |
+| GFM pipe tables (alignment, inline `$math$`, `**bold**`) and HTML `<table>` | Hand-ruled table with wrapped cells |
+| `\( … \)`, `\[ … \]`, multi-line `$$` | Inline / display math |
+| `\begin{bmatrix}`, `pmatrix`, `cases`, `aligned`, `\boxed`, `\dfrac`, `\Big(`, `\lVert`, `\Longrightarrow`, `\underbrace{}_{}` | Extended TeX |
+| `\ce{2H2 + O2 -> 2H2O}`, `\pu{…}` (mhchem) | Chemical equations with labelled arrows |
+| `<div class="fig"><svg>…</svg><p class="fig-cap">…</p></div>` or a bare `<svg>` | SVG figure re-inked by hand, CSS `var(--blue)` etc. mapped to pens and highlighters, caption below |
+| `<details><summary>…</summary> … </details>` | Summary as a bold line, body shown expanded |
+| ` ```mermaid ` fence | Hand-drawn flowchart / graph, sequence, state, class or pie diagram |
+| ` ```yaml `, ` ```python `, any other fence | Boxed code block with a language tag and light syntax hints |
+| ` ```math ` / ` ```latex ` fence | Display math |
+
+The normalised forms are also valid directly: `[HR]`,
+`[DIAGRAM: mdtable | data=<url-encoded JSON {header, align, rows}>]`,
+`[DIAGRAM: code | lang=yaml | src=<url-encoded source>]`,
+`[DIAGRAM: mermaid | src=<url-encoded source>]` and
+`[DIAGRAM: svg | caption=<url-encoded text> | <svg …>…</svg>]`.
+Animations (`<animateMotion>` etc.), scripts and filters inside SVG are ignored.
+
 ### Hard rules
 
 1. A `[DIAGRAM: ...]` block must be alone on its line.
@@ -126,7 +155,7 @@ A note is Markdown-like text. Supported constructs:
 3. In `[DIAGRAM]` parameters, `|` separates parameters. Inside a `[sketch]`
    block, quoted values may contain `|` (the b-tree syntax relies on it).
 4. A `[sketch]` block must end with a `]` line.
-5. Math uses the allowlist (section 8); unsupported commands are rejected.
+5. Math uses the allowlist (section 7); unsupported commands are rejected.
 6. Keep note blocks reasonably sized. Split giant scenes into several
    `[sketch]` blocks so they can paginate and place cleanly.
 

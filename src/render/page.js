@@ -178,10 +178,11 @@ function resolvePagePreset(opts, pageCfg) {
 function estimateDiagramHeight(specStr, lineSpacing = 34, fontFamily = 'Caveat', width = 640, opts = {}) {
     const { diagType, params } = parseDiagramSpec(specStr);
     const w = Math.min(width || 640, 680);
+    const boxedW = (width || 640) > 220 ? Math.min((width || 640) - 20, 680) : w;
     try {
-        if (diagType === 'mermaid') return estimateMermaidHeight(params, w, opts) + 12;
-        if (diagType === 'mdtable') return estimateMdTableHeight(params, w, opts) + 12;
-        if (diagType === 'code') return estimateCodeBlockHeight(params, w, opts) + 12;
+        if (diagType === 'mermaid') return estimateMermaidHeight(params, boxedW, opts) + 12;
+        if (diagType === 'mdtable') return estimateMdTableHeight(params, boxedW, opts) + 12;
+        if (diagType === 'code') return estimateCodeBlockHeight(params, boxedW, opts) + 12;
         if (diagType === 'svg' && !params.height) return estimateSvgHeight(params, w) + 12;
     } catch (err) {
         console.warn('[Ruled] diagram height estimate failed', err);
@@ -519,13 +520,15 @@ export function renderFullPage() {
                 layout,
             });
 
+            // Boxed rich blocks sit inside the text column instead of on the margin rule.
+            const inset = (parsed.diagType === 'code' || parsed.diagType === 'mdtable' || parsed.diagType === 'mermaid') && placed.w > 220 ? 10 : 0;
             const usedH = renderHandSketchedDiagram(
                 surface.ctx,
                 surface.rc,
                 spec,
-                placed.x,
+                placed.x + inset,
                 placed.y,
-                placed.w,
+                placed.w - inset * 2,
                 charCounterRef,
                 opts
             );

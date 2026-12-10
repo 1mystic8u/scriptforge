@@ -45,7 +45,7 @@ const SAMPLES = [
     `<svg viewBox="0 0 100 50"><path d="M0 0 L ??? bad"/><rect width="-5" height="2"/></svg>`
 ];
 
-let fixture = process.env.FIXTURE || '/tmp/claude-0/s/494572676105/scratchpad/rich/fixture.md';
+let fixture = process.env.FIXTURE || new URL('./qa/fixtures/rich-note.md', import.meta.url).pathname;
 const figs = [];
 if (fs.existsSync(fixture)) {
     const txt = fs.readFileSync(fixture, 'utf8');

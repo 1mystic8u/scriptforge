@@ -4,7 +4,7 @@ import { normalizeRichNote } from '../src/render/markdown/normalize.js';
 
 const N = (s) => normalizeRichNote(s).text;
 const dec = (s) => decodeURIComponent(s);
-const FIX = process.env.RICH_FIXTURE || '/tmp/claude-0/s/494572676105/scratchpad/rich/fixture.md';
+const FIX = process.env.RICH_FIXTURE || new URL('./qa/fixtures/rich-note.md', import.meta.url).pathname;
 
 // frontmatter
 {

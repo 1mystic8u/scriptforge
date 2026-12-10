@@ -79,8 +79,8 @@ function check(latex, label = latex) {
 
 // ---- Fixture formulas -----------------------------------------------------
 const fixturePaths = [
-    path.resolve(__dirname, '../tests/fixtures/rich-fixture.md'),
-    '/tmp/claude-0/s/494572676105/scratchpad/rich/fixture.md'
+    path.resolve(__dirname, 'qa/fixtures/rich-note.md'),
+    new URL('./qa/fixtures/rich-note.md', import.meta.url).pathname
 ];
 const fixture = fixturePaths.find(p => fs.existsSync(p));
 let fixtureCount = 0;

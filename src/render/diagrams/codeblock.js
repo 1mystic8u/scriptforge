@@ -13,7 +13,7 @@ import { measureMathAST } from '../math/measure.js';
 import { drawLabelOrMath, rLine, rRect } from './primitives.js';
 
 export const CHAR_W = 0.46;   // average handwriting advance as a fraction of font size
-export const SPACE_W = 0.30;  // word gap as a fraction of font size
+export const SPACE_W = 0.34;  // word gap as a fraction of font size
 
 // ---------------------------------------------------------------------------
 // shared helpers
@@ -56,7 +56,7 @@ export function splitMath(str) {
 
 export function mathMetrics(latex, fs) {
     try {
-        const m = measureMathAST(parseLatexToAST(latex), fs * 0.95, fs * 1.65);
+        const m = measureMathAST(parseLatexToAST(latex), fs, fs * 1.65);
         const width = Number.isFinite(m.width) ? m.width : latex.length * fs * 0.5;
         const ascent = Number.isFinite(m.ascent) ? m.ascent : fs * 0.74;
         const descent = Number.isFinite(m.descent) ? m.descent : fs * 0.28;
@@ -66,10 +66,27 @@ export function mathMetrics(latex, fs) {
     }
 }
 
+// Measured handwriting advances (fraction of font size) for ASCII; see charAdv().
+const ADV = {};
+(function fill() {
+    const put = (chars, v) => { for (const ch of chars) ADV[ch] = v; };
+    put('abcdeghknopqrsuvxyz0123456789_#*', 0.46); put('fijlt', 0.31); put('rs', 0.37); put('cez?', 0.43); put('m', 0.78); put('w', 0.71);
+    put('ABCDGKLNOQRUVXYZ', 0.69); put('EFPSTJ', 0.58); put('I', 0.34); put('HMW', 0.84); put('M', 0.86);
+    put('.,:;!\'|/\\', 0.31); put('-()[]', 0.33); put('{}"', 0.45); put('+=<>~^', 0.56); put('&%@', 0.82);
+})();
+export function charAdv(ch) {
+    const a = ADV[ch];
+    if (a !== undefined) return a;
+    const cp = ch.codePointAt(0);
+    if (cp >= 0x2e80) return 0.96;
+    if (cp < 0x250) return 0.44;
+    return 0.85;
+}
+
 export function plainWidth(str, fs) {
     const s = String(str ?? '');
     let w = 0;
-    for (const ch of s) w += (ch === ' ' ? SPACE_W : CHAR_W) * fs;
+    for (const ch of s) w += (ch === ' ' ? SPACE_W : charAdv(ch) * 1.04) * fs;
     return w;
 }
 
@@ -103,7 +120,7 @@ export function drawText(ctx, rc, str, x, baseY, fs, counter, opts) {
                     cx += SPACE_W * fs * p.length;
                 } else {
                     drawHandwrittenWord(ctx, p, cx, baseY, fs, c, opts);
-                    cx += p.length * CHAR_W * fs;
+                    cx += plainWidth(p, fs);
                 }
             }
         }
@@ -125,6 +142,26 @@ export function strokeOpts(roughOpts, ink, counter, extra = {}) {
         seed: c.count++,
         ...extra
     };
+}
+
+/** Hand-drawn rounded rectangle: straight sides, sampled corner arcs (stays inside its box). */
+export function drawRoundedBox(ctx, rc, x, y, w, h, r, o) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    const pts = [];
+    const corner = (cx, cy, a0) => {
+        for (let k = 0; k <= 4; k++) {
+            const a = a0 + (k / 4) * (Math.PI / 2);
+            pts.push([cx + rad * Math.cos(a), cy + rad * Math.sin(a)]);
+        }
+    };
+    corner(x + w - rad, y + rad, -Math.PI / 2);
+    corner(x + w - rad, y + h - rad, 0);
+    corner(x + rad, y + h - rad, Math.PI / 2);
+    corner(x + rad, y + rad, Math.PI);
+    pts.push(pts[0].slice());
+    if (rc && typeof rc.linearPath === 'function') rc.linearPath(pts, o);
+    else if (rc && typeof rc.curve === 'function') rc.curve(pts, o);
+    else rRect(rc, ctx, x, y, w, h, o);
 }
 
 /** Run `fn` inside a uniform scale about (x, y) when k < 1. */
@@ -239,7 +276,7 @@ function layoutCode(params, width, opts) {
     const lang = decodeParam(params && params.lang).trim();
     const base = baseFont(opts);
     const fs = Math.max(11, Math.min(17, base * 0.76));
-    const charW = fs * 0.5;
+    const charW = fs * 0.54;
     const lh = fs * 1.34;
     const pad = 12;
     const showLn = /^(1|true|yes|on)$/i.test(String(params && (params.ln || params.lines || params.linenumbers) || ''));
@@ -301,16 +338,8 @@ export function renderCodeBlock(ctx, rc, params, x, y, width, counter, opts, ink
         const acc = inkP.accent || main;
         const top = y + L.tagH;
 
-        // box
-        const rad = 9;
-        const pts = [
-            [x + rad, top], [x + width - rad, top], [x + width, top + rad],
-            [x + width, top + L.boxH - rad], [x + width - rad, top + L.boxH],
-            [x + rad, top + L.boxH], [x, top + L.boxH - rad], [x, top + rad], [x + rad, top]
-        ];
-        const boxOpts = strokeOpts(roughOpts, inkP, c, { strokeWidth: 1.4 * (inkP.widthScale || 1) });
-        if (rc && typeof rc.curve === 'function') rc.curve(pts, boxOpts);
-        else rRect(rc, ctx, x, top, width, L.boxH, boxOpts);
+        drawRoundedBox(ctx, rc, x, top, width, L.boxH, 9,
+            strokeOpts(roughOpts, inkP, c, { strokeWidth: 1.4 * (inkP.widthScale || 1) }));
 
         if (L.lang) {
             drawText(ctx, rc, L.lang, x + 14, y + L.tagH - 3, Math.max(11, L.fs * 0.82), c, withInk(base, inkP, sec));
@@ -345,8 +374,9 @@ export function renderCodeBlock(ctx, rc, params, x, y, width, counter, opts, ink
                 while (j < t.length && t[j] !== ' ' && (row.kinds[j] || 0) === kind) j++;
                 const chunk = t.slice(i, j);
                 const cx = left + i * L.charW;
+                const c0 = c.count;
                 drawHandwrittenWord(ctx, chunk, cx, baseline, L.fs, c, optsFor[kind]);
-                if (kind === 1) drawHandwrittenWord(ctx, chunk, cx + 0.5, baseline, L.fs, c, optsFor[kind]);
+                if (kind === 1) { c.count = c0; drawHandwrittenWord(ctx, chunk, cx + 0.5, baseline, L.fs, c, optsFor[kind]); }
                 i = j;
             }
         });
