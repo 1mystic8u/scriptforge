@@ -115,10 +115,14 @@ async function main() {
             assert.ok(result.errors.every(e => e.example));
         });
 
-        await ok('multi-line display math is rejected', () => {
-            const result = validateNote('$$\n\\frac{1}{2}\n$$', { slug: 'multi' });
-            assert.equal(result.ok, false);
-            assert.ok(result.errors.some(e => /single line/.test(e.message)));
+        await ok('multi-line display math and rich blocks are accepted', () => {
+            const result = validateNote('$$\n\\frac{1}{2}\n$$\n\\[\n\\boxed{x}\n\\]\n```bash\necho $HOME\n```\n<div class="fig"><svg viewBox="0 0 10 10"><text>$</text></svg></div>', { slug: 'multi' });
+            assert.equal(result.ok, true, JSON.stringify(result.errors));
+        });
+
+        await ok('unclosed multi-line display math is still checked', () => {
+            const result = validateNote('$$\n\\foo{1}\n$$', { slug: 'multi' });
+            assert.ok(result.errors.some(e => /Unsupported LaTeX command/.test(e.message)));
         });
 
         await ok('absolute or traversal slugs cannot escape the notes directory', async () => {

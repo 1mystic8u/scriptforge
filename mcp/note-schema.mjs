@@ -17,7 +17,8 @@ import {
     BIG_OPERATORS,
     ACCENT_COMMANDS,
     TEXT_WRAP_COMMANDS,
-    SPACE_COMMANDS
+    SPACE_COMMANDS,
+    parseLatexToAST
 } from '../src/render/math/parser.js';
 import {
     splitFrontmatter,
@@ -45,9 +46,27 @@ export const SUPPORTED_DIAGRAM_TYPES = new Set([
 ]);
 
 const SUPPORTED_ENVIRONMENTS = new Set([
-    'bmatrix', 'pmatrix', 'vmatrix', 'Vmatrix', 'Bmatrix',
-    'cases', 'aligned', 'align', 'matrix', 'array'
+    'bmatrix', 'pmatrix', 'vmatrix', 'Vmatrix', 'Bmatrix', 'smallmatrix',
+    'cases', 'rcases', 'aligned', 'align', 'align*', 'gathered', 'split', 'matrix', 'array',
+    'alignat', 'alignat*', 'eqnarray', 'eqnarray*', 'flalign', 'substack'
 ]);
+
+const commandSupportCache = new Map();
+/** True when the math parser understands `\\cmd` (unknown commands degrade to a bare text node). */
+function isParserCommand(cmd) {
+    if (SUPPORTED_LATEX_COMMANDS.has(cmd)) return true;
+    if (commandSupportCache.has(cmd)) return commandSupportCache.get(cmd);
+    let known = true;
+    try {
+        const ast = parseLatexToAST(`\\${cmd}{x}{y}`);
+        const first = Array.isArray(ast) ? ast[0] : null;
+        known = !(first && first.type === 'text' && first.val === cmd);
+    } catch {
+        known = false;
+    }
+    commandSupportCache.set(cmd, known);
+    return known;
+}
 
 const EXTRA_COMMANDS = [
     'frac', 'dfrac', 'tfrac', 'cfrac',
@@ -209,7 +228,7 @@ function validateMathSegment(segment, errors, warnings) {
     const latexNoBreaks = latex.replace(/\\\\/g, " ");
     while ((match = commandRegex.exec(latexNoBreaks)) !== null) {
         const cmd = match[1];
-        if (!SUPPORTED_LATEX_COMMANDS.has(cmd)) {
+        if (!isParserCommand(cmd)) {
             errors.push({
                 line,
                 message: `Unsupported LaTeX command "\\${cmd}". The ScriptForge math renderer is a fixed allowlist, not full LaTeX.`,
