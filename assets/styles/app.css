@@ -32,84 +32,98 @@
 }
 
 /* ---------------------------------------------------------------- */
-/* Insert palette                                                    */
+/* Insert palette: filter chips + outlined cards                     */
 /* ---------------------------------------------------------------- */
 .insert-palette-toolbar {
-    padding: var(--sp-3) var(--sp-5);
-    border-bottom: 1px solid var(--border);
+    padding: var(--sp-4) var(--sp-6);
+    border-bottom: 1px dashed var(--border-dashed);
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
     flex: none;
 }
-.insert-palette-categories {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2);
-}
+.insert-palette-categories { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .insert-category-chip {
     display: inline-flex;
     align-items: center;
-    height: 26px;
-    padding: 0 10px;
-    font-size: var(--fs-xs);
-    font-weight: 500;
+    height: 32px;
+    padding: 0 14px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
     color: var(--text-2);
-    background: var(--surface-2);
+    background: transparent;
     border: 1px solid var(--border-strong);
-    border-radius: var(--r-pill);
+    border-radius: var(--radius);
     cursor: pointer;
     transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
-.insert-category-chip:hover { background: var(--surface-3); color: var(--text-1); }
+.insert-category-chip:hover { border-color: var(--border-hover); color: var(--text-1); }
 .insert-category-chip.active {
-    color: var(--primary);
-    background: color-mix(in srgb, var(--primary) 12%, transparent);
-    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
 }
 .insert-palette-grid {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: var(--sp-4) var(--sp-5) var(--sp-6);
+    padding: var(--sp-5) var(--sp-6) var(--sp-8);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: var(--sp-3);
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--sp-4);
     align-content: start;
 }
 .insert-palette-card {
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: var(--sp-1);
-    padding: var(--sp-3);
-    border-radius: var(--r-md);
-    background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--lime) 6%, transparent), transparent 60%), var(--surface-2);
-    border: 1px dashed var(--border-dashed);
+    gap: var(--sp-2);
+    padding: var(--sp-5);
+    border-radius: var(--radius);
+    background: transparent;
+    border: 1px solid var(--border-strong);
     color: var(--text-1);
     cursor: pointer;
-    transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+    transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
 }
-.insert-palette-card:hover {
-    background-color: var(--surface-3);
-    border-color: color-mix(in srgb, var(--primary) 55%, transparent);
-    transform: translateY(-1px);
+.insert-palette-card::after {
+    content: 'Insert \2197';
+    margin-top: auto;
+    padding-top: var(--sp-3);
+    border-top: 1px dashed var(--border-dashed);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-2);
+    text-align: right;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
+.insert-palette-card:hover { border-color: var(--text-1); background: var(--surface-1); }
+.insert-palette-card:hover::after { color: var(--accent-text); }
 .insert-palette-title {
-    font-size: var(--fs-sm);
-    font-weight: 700;
+    font-size: var(--fs-md);
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--text-1);
 }
 .insert-palette-cat {
+    align-self: flex-start;
+    order: -1;
+    padding: 3px 8px;
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--lime);
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
 }
 .insert-palette-desc {
+    margin-bottom: var(--sp-3);
     font-size: var(--fs-xs);
-    color: var(--text-2);
+    color: var(--text-3);
     line-height: var(--lh-xs);
 }
 .insert-palette-empty {
@@ -133,8 +147,6 @@
     align-items: center;
     gap: var(--sp-6);
     background-color: var(--surface-0);
-    background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1.2px);
-    background-size: 20px 20px;
 }
 .expanded-page {
     width: 100%;
@@ -144,11 +156,15 @@
     gap: var(--sp-2);
 }
 .expanded-page-label {
+    padding: 3px 10px;
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
-    color: var(--text-3);
-    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--text-2);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
 }
 .expanded-page-canvas {
     max-width: 100%;

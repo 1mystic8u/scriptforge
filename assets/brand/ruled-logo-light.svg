@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-label="Ruled — handwritten notes, compiled.">
+  <rect x="4" y="12" width="72" height="72" rx="16" fill="#121212"/>
+  <path d="M31 36h28M31 48h28M31 60h18" stroke="#F2F0EA" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M22 26v44" stroke="#FF4F2B" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="96" y="66" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-2.4" fill="#121212">Ruled</text>
+  <text x="262" y="66" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" font-weight="600" letter-spacing="2" fill="#121212" opacity="0.6">STUDIO</text>
+</svg>

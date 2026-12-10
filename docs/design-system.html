@@ -3,31 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ScriptForge Design System</title>
-<meta name="theme-color" content="#111111">
+<title>Ruled Design System</title>
+<meta name="theme-color" content="#121212">
+<link rel="icon" type="image/svg+xml" href="../assets/brand/ruled-mark.svg">
 <link rel="stylesheet" href="../assets/styles/fonts.css">
 <link rel="stylesheet" href="../assets/styles/design-system.css">
 <style>
   /* style-guide chrome only; the system itself lives in design-system.css */
   html, body { height: auto; overflow: auto; }
-  .g-wrap { max-width: 1080px; margin: 0 auto; padding: var(--sp-10) var(--sp-5) var(--sp-12); display: flex; flex-direction: column; gap: var(--sp-10); }
-  .g-title { font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 800; letter-spacing: -0.03em; }
-  .g-sec { display: flex; flex-direction: column; gap: var(--sp-4); }
-  .g-sec > h2 { font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: 700; letter-spacing: -0.02em; }
+  .g-wrap { max-width: 1080px; margin: 0 auto; padding: var(--sp-12) var(--sp-5) 64px; display: flex; flex-direction: column; gap: 56px; }
+  .g-title { font-size: clamp(36px, 7vw, 64px); line-height: 1; font-weight: 900; letter-spacing: -0.045em; }
+  .g-sec { display: flex; flex-direction: column; gap: var(--sp-4); align-items: flex-start; }
+  .g-sec > * { max-width: 100%; }
+  .g-sec > h2 { font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; }
+  .g-sec > .g-demo, .g-sec > .g-cols, .g-sec > .g-grid, .g-sec > .g-base { width: 100%; }
+  .g-base { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp-4); }
+  .g-big { height: 150px; border-radius: var(--radius); padding: var(--sp-5); display: flex; flex-direction: column; justify-content: space-between; border: 1.5px dashed var(--border-dashed); }
+  .g-big b { font-size: 48px; line-height: 1; font-weight: 900; letter-spacing: -0.045em; }
+  .g-big span { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; }
   .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
-  .g-chip { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--surface-1); }
-  .g-chip i { display: block; height: 56px; border-bottom: 1px solid var(--border); }
+  .g-chip { border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
+  .g-chip i { display: block; height: 56px; border-bottom: 1px solid var(--border-strong); }
   .g-chip div { padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); line-height: 1.5; }
   .g-chip b { display: block; color: var(--text-1); font-family: var(--font-sans); font-size: var(--fs-xs); }
   .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
-  .g-demo { padding: var(--sp-5); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface-1); display: flex; flex-direction: column; gap: var(--sp-4); }
-  .g-demo > .g-label { font-family: var(--font-mono); font-size: var(--fs-2xs); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+  .g-demo { padding: var(--sp-6); border: var(--dash); border-radius: var(--radius); display: flex; flex-direction: column; gap: var(--sp-4); }
+  .g-demo > .g-label { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
   .g-space { display: flex; align-items: center; gap: var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); }
-  .g-space i { display: block; height: 12px; background: var(--primary); border-radius: 2px; }
-  .g-box { width: 96px; height: 64px; background: var(--surface-3); border: 1px solid var(--border-strong); display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); }
+  .g-space i { display: block; height: 12px; background: var(--fg); border-radius: 2px; }
+  .g-box { width: 96px; height: 64px; border: 1px solid var(--border-strong); display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); border-radius: var(--radius); }
   .g-menu-demo { min-height: 250px; }
   .g-menu-demo .sf-menu-list { position: absolute; }
   .g-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-4); }
+  .g-motion { display: flex; flex-direction: column; gap: 4px; }
+  .g-motion i { display: block; height: 8px; width: 20%; border-radius: 2px; background: var(--accent); transition: width var(--d) var(--ease-out); }
+  .g-motion:hover i { width: 100%; }
 </style>
 </head>
 <body>
@@ -65,21 +75,28 @@
 <div class="g-wrap">
 
 <header class="g-sec">
-  <span class="sf-eyebrow is-lime"><span class="sf-marker sf-marker--circle"></span>Design system</span>
-  <h1 class="g-title">ScriptForge UI kit</h1>
+  <div class="g-row"><span class="sf-eyebrow">Design system</span><span class="sf-marker sf-marker--circle" aria-hidden="true"></span></div>
+  <h1 class="g-title">Ruled UI kit</h1>
   <button type="button" class="sf-btn sf-btn--sm" id="g-theme" aria-pressed="false" style="margin-bottom:var(--sp-3)">Preview light theme</button>
-  <p class="sf-text-2" style="max-width:62ch">One stylesheet, <code class="mono">assets/styles/design-system.css</code>. Tokens first, then components in the <code class="mono">.sf-*</code> namespace. State is expressed with <code class="mono">.is-active</code>, <code class="mono">[aria-pressed]</code> and <code class="mono">[data-tone]</code>. Rules are in <code class="mono">docs/DESIGN-SYSTEM.md</code>.</p>
+  <p class="sf-text-2" style="max-width:62ch">Two colours and one accent. One stylesheet, <code class="mono">assets/styles/design-system.css</code>. Tokens first, then components in the <code class="mono">.sf-*</code> namespace. State is expressed with <code class="mono">.is-active</code>, <code class="mono">[aria-pressed]</code> and <code class="mono">[data-tone]</code>. Rules are in <code class="mono">docs/DESIGN-SYSTEM.md</code>.</p>
 </header>
 
-<section class="g-sec"><h2>Colour</h2>
+<section class="g-sec"><h2>Ink, paper, margin</h2>
+  <p class="sf-text-2" style="max-width:62ch">Two base tokens carry the whole interface; every grey is a <code class="mono">color-mix</code> of them. The dark theme puts ink behind paper, the light theme swaps the roles. One flat accent, margin vermilion, marks the primary action and the active state.</p>
+  <div class="g-base">
+    <div class="g-big" style="background:var(--ink);color:var(--paper)"><b>Ink</b><span>--ink · #121212</span></div>
+    <div class="g-big" style="background:var(--paper);color:var(--ink)"><b>Paper</b><span>--paper · #f2f0ea</span></div>
+    <div class="g-big" style="background:var(--vermilion);color:var(--ink);border-color:var(--vermilion)"><b>Margin</b><span>--accent · #ff4f2b</span></div>
+  </div>
+  <h2 style="margin-top:var(--sp-6)">Derived greys</h2>
   <div class="g-grid" id="g-colors"></div>
 </section>
 
 <section class="g-sec"><h2>Type scale</h2>
   <div class="g-demo">
-    <div style="font-size:var(--fs-xl);line-height:var(--lh-xl);font-weight:800;letter-spacing:-.03em">28 · Heading XL — Forge the notes</div>
-    <div style="font-size:var(--fs-lg);line-height:var(--lh-lg);font-weight:700;letter-spacing:-.02em">20 · Heading L — Forge the notes</div>
-    <div style="font-size:var(--fs-md);line-height:var(--lh-md);font-weight:600">15 · Title — Forge the notes</div>
+    <div style="font-size:var(--fs-2xl);line-height:var(--lh-2xl);font-weight:900;letter-spacing:-.045em">48 · Display — Rule the notes</div>
+    <div style="font-size:var(--fs-lg);line-height:var(--lh-lg);font-weight:800;letter-spacing:-.03em">20 · Heading L — Rule the notes</div>
+    <div style="font-size:var(--fs-md);line-height:var(--lh-md);font-weight:600">15 · Title — Rule the notes</div>
     <div style="font-size:var(--fs-base);line-height:var(--lh-base)">13 · Body — Write prose, equations and diagram blocks and compile them to handwriting.</div>
     <div style="font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--text-2)">12 · Small — control labels and menu items</div>
     <div style="font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--text-3)">11 · Caption — hints and helper text</div>
@@ -87,7 +104,7 @@
   </div>
 </section>
 
-<section class="g-sec"><h2>Spacing, radius, shadow, motion</h2>
+<section class="g-sec"><h2>Spacing, radius, depth, motion</h2>
   <div class="g-cols">
     <div class="g-demo"><span class="g-label">Spacing (4px scale)</span>
       <div class="g-space"><i style="width:4px"></i>--sp-1 · 4</div><div class="g-space"><i style="width:8px"></i>--sp-2 · 8</div>
@@ -98,15 +115,12 @@
     </div>
     <div class="g-demo"><span class="g-label">Radius</span>
       <div class="g-row">
-        <div class="g-box" style="border-radius:var(--r-xs)">xs 4</div><div class="g-box" style="border-radius:var(--r-sm)">sm 6</div>
-        <div class="g-box" style="border-radius:var(--r-md)">md 10</div><div class="g-box" style="border-radius:var(--r-lg)">lg 14</div>
-        <div class="g-box" style="border-radius:var(--r-pill)">pill</div>
+        <div class="g-box">--radius 10</div><div class="g-box" style="border-radius:50%;width:64px">circle</div>
       </div>
-      <span class="g-label">Shadow</span>
-      <div class="g-row">
-        <div class="g-box" style="box-shadow:var(--shadow-1);border-radius:var(--r-md)">1</div><div class="g-box" style="box-shadow:var(--shadow-2);border-radius:var(--r-md)">2</div>
-        <div class="g-box" style="box-shadow:var(--shadow-3);border-radius:var(--r-md)">3</div><div class="g-box" style="box-shadow:var(--shadow-paper);background:#fff;color:#333;border-radius:2px">paper</div>
-      </div>
+      <p class="sf-hint">One radius for every rectangle. Circles only for switches, swatches and dots.</p>
+      <span class="g-label">Depth</span>
+      <div class="g-row"><div class="g-box" style="background:#fff;color:#333;border-radius:2px;box-shadow:var(--shadow-paper)">paper page</div></div>
+      <p class="sf-hint">No shadows in the UI. Only the notebook page canvas gets an outline.</p>
     </div>
     <div class="g-demo"><span class="g-label">Motion (hover the bars)</span>
       <div class="g-space" style="flex-direction:column;align-items:stretch;gap:var(--sp-3)">
@@ -118,11 +132,6 @@
     </div>
   </div>
 </section>
-<style>
-  .g-motion { display: flex; flex-direction: column; gap: 4px; }
-  .g-motion i { display: block; height: 10px; width: 20%; border-radius: var(--r-pill); background: var(--primary); transition: width var(--d) var(--ease-out); }
-  .g-motion:hover i { width: 100%; }
-</style>
 
 <section class="g-sec"><h2>Buttons</h2>
   <div class="g-demo">
@@ -147,15 +156,14 @@
 <section class="g-sec"><h2>Eyebrows, markers, badges, chips, swatches, kbd</h2>
   <div class="g-demo">
     <div class="g-row">
-      <span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>01 · Markup</span>
-      <span class="sf-eyebrow is-sage"><span class="sf-marker sf-marker--diamond"></span>02 · Canvas</span>
-      <span class="sf-eyebrow is-lime"><span class="sf-marker sf-marker--square"></span>Lime</span>
-      <span class="sf-eyebrow is-sand"><span class="sf-marker sf-marker--square"></span>Sand</span>
-      <span class="sf-eyebrow is-rose"><span class="sf-marker sf-marker--circle"></span>Rose</span>
-      <span class="sf-eyebrow is-lav"><span class="sf-marker sf-marker--triangle"></span>03 · Style</span>
+      <span class="sf-eyebrow">01 · Write</span><span class="sf-marker sf-marker--circle"></span>
+      <span class="sf-eyebrow">02 · Preview</span><span class="sf-marker sf-marker--diamond"></span>
+      <span class="sf-eyebrow">Square</span><span class="sf-marker sf-marker--square"></span>
+      <span class="sf-eyebrow">03 · Tune</span><span class="sf-marker sf-marker--triangle"></span>
+      <span class="sf-eyebrow sf-eyebrow--solid">2026</span><span class="sf-num">01</span>
     </div>
     <div class="g-row">
-      <span class="sf-badge is-lime">Studio</span><span class="sf-badge is-sand">Alpha</span><span class="sf-badge is-blue">New</span><span class="sf-badge sf-badge--neutral">Neutral</span>
+      <span class="sf-badge">Alpha</span><span class="sf-badge">2x HiDPI</span>
       <span class="sf-kbd">Ctrl</span><span class="sf-kbd">K</span>
     </div>
     <div class="sf-chip-row">
@@ -193,11 +201,11 @@
 
 <section class="g-sec"><h2>Cards, panels, accordion</h2>
   <div class="g-cols">
-    <div class="sf-card is-blue"><span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>Card</span><p class="sf-text-2" style="margin-top:var(--sp-3)">Dashed hairline border with a soft top-left glow tinted by <code class="mono">--accent</code>.</p></div>
-    <div class="sf-panel is-lav"><div class="sf-panel-header" style="position:static"><span class="sf-eyebrow is-lav"><span class="sf-marker sf-marker--triangle"></span>Panel</span><button class="sf-btn sf-btn--sm sf-btn--ghost"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Reset</button></div><div class="sf-panel-body"><p class="sf-text-2">Panels have a sticky header and scroll internally.</p></div></div>
+    <div class="sf-card"><span class="sf-eyebrow">Card</span><p class="sf-text-2" style="margin-top:var(--sp-3)">Flat, transparent, 1.5px dashed border, one radius. No glow, no fill.</p></div>
+    <div class="sf-panel"><div class="sf-panel-header" style="position:static"><div class="sf-panel-head-top"><span class="sf-eyebrow">03 · Tune</span><span class="sf-marker sf-marker--triangle"></span></div><div class="sf-panel-head-main"><h3 class="sf-panel-title">Style</h3><button class="sf-btn sf-btn--sm sf-btn--ghost"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Reset</button></div></div><div class="sf-panel-body"><p class="sf-text-2">Panels have a sticky header and scroll internally.</p></div></div>
     <div class="g-stack sf-stack">
-      <details class="sf-accordion" open><summary class="sf-accordion-summary"><span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>01</span><span class="sf-accordion-title">Open section</span><svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="sf-accordion-body"><p class="sf-text-2">Body content.</p></div></details>
-      <details class="sf-accordion"><summary class="sf-accordion-summary"><span class="sf-eyebrow is-sage"><span class="sf-marker sf-marker--diamond"></span>02</span><span class="sf-accordion-title">Closed section</span><svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="sf-accordion-body"><p class="sf-text-2">Hidden body.</p></div></details>
+      <details class="sf-accordion" open><summary class="sf-accordion-summary"><span class="sf-num">01</span><span class="sf-accordion-title">Open section</span><svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="sf-accordion-body"><p class="sf-text-2">Body content.</p></div></details>
+      <details class="sf-accordion"><summary class="sf-accordion-summary"><span class="sf-num">02</span><span class="sf-accordion-title">Closed section</span><svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="sf-accordion-body"><p class="sf-text-2">Hidden body.</p></div></details>
     </div>
   </div>
 </section>
@@ -208,8 +216,8 @@
       <div class="sf-menu" id="g-menu"><button class="sf-btn" aria-haspopup="menu" aria-expanded="false" id="g-menu-btn"><svg class="sf-icon" aria-hidden="true"><use href="#i-layout-template"/></svg>Templates<svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
         <div class="sf-menu-list" role="menu">
           <div class="sf-menu-label">Demo notes</div>
-          <button class="sf-menu-item is-lime" role="menuitem"><span class="sf-marker sf-marker--square"></span>Spatial Cheat Sheet</button>
-          <button class="sf-menu-item is-sage" role="menuitem"><span class="sf-marker sf-marker--circle"></span>Organic Chemistry</button>
+          <button class="sf-menu-item" role="menuitem"><span class="sf-marker sf-marker--square"></span>Spatial Cheat Sheet</button>
+          <button class="sf-menu-item" role="menuitem"><span class="sf-marker sf-marker--circle"></span>Organic Chemistry</button>
           <div class="sf-menu-sep" role="separator"></div>
           <button class="sf-menu-item" role="menuitem"><svg class="sf-icon" aria-hidden="true"><use href="#i-printer"/></svg>Print<kbd class="sf-kbd">Ctrl P</kbd></button>
         </div>
@@ -223,7 +231,7 @@
     <div class="g-demo"><span class="g-label">Dropzone (.is-dragover)</span>
       <div class="sf-dropzone is-dragover" style="min-height:120px"><textarea class="sf-textarea" style="min-height:120px" aria-label="Drop demo">Markup…</textarea></div>
       <span class="g-label">Statusbar</span>
-      <div class="sf-statusbar" style="border:1px solid var(--border);border-radius:var(--r-sm)"><span><span class="sf-dot"></span>698 glyphs</span><span>2 pages</span><span class="sf-status-end">Ready</span></div>
+      <div class="sf-statusbar" style="border:1px solid var(--border);border-radius:var(--radius)"><span><span class="sf-dot"></span>698 glyphs</span><span>2 pages</span><span class="sf-status-end">Ready</span></div>
     </div>
   </div>
 </section>
@@ -231,8 +239,8 @@
 <section class="g-sec"><h2>Modal &amp; tooltips</h2>
   <div class="g-demo">
     <div class="sf-modal-card" style="position:relative;animation:none;width:min(520px,100%)">
-      <div class="sf-modal-header"><div><h3 class="sf-modal-title">Modal title</h3><p class="sf-modal-subtitle">Subtitle explains the dialog.</p></div><button class="sf-btn sf-btn--ghost sf-btn--icon" aria-label="Close"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-      <div class="sf-modal-body"><p class="sf-text-2">Overlay is plain rgba, no blur. Cards animate in with <code class="mono">sf-modal-in</code>.</p>
+      <div class="sf-modal-header"><div class="sf-modal-head"><span class="sf-eyebrow">Eyebrow</span><h3 class="sf-modal-title">Modal title</h3><p class="sf-modal-subtitle">Subtitle explains the dialog.</p></div><button class="sf-btn sf-btn--ghost sf-btn--icon" aria-label="Close"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="sf-modal-body"><p class="sf-text-2">Overlay is a flat ink tint, no blur. Cards animate in with <code class="mono">sf-modal-in</code>.</p>
         <dl class="sf-shortcuts"><div><dt>Export PDF</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">S</kbd></dd></div></dl></div>
       <div class="sf-modal-footer"><button class="sf-btn">Cancel</button><button class="sf-btn sf-btn--primary">Confirm</button></div>
     </div>
@@ -248,9 +256,8 @@
 <script>
   const colors = [
     ['--bg','Background'],['--surface-1','Surface 1'],['--surface-2','Surface 2'],['--surface-3','Surface 3'],['--surface-4','Surface 4'],
-    ['--border','Border'],['--border-dashed','Border dashed'],['--text-1','Text 1'],['--text-2','Text 2'],['--text-3','Text 3'],['--text-4','Text 4 (decor)'],
-    ['--primary','Primary'],['--primary-ink','Primary ink'],['--blue','Blue'],['--sage','Sage'],['--lime','Lime'],['--sand','Sand'],['--rose','Rose'],['--lav','Lavender'],
-    ['--success','Success'],['--warn','Warn'],['--danger','Danger']];
+    ['--border','Border'],['--border-strong','Border strong'],['--border-dashed','Border dashed'],['--text-1','Text 1'],['--text-2','Text 2'],['--text-3','Text 3'],['--text-4','Text 4 (decor)'],
+    ['--accent','Accent'],['--success','Success (toast)'],['--warn','Warn (notice)'],['--danger','Danger (toast)']];
   window.gRefresh = () => {
     const cs = getComputedStyle(document.documentElement);
     document.getElementById('g-colors').innerHTML = colors.map(([v,n]) =>

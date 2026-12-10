@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ScriptForge — Universal Handwriting, 2D Math & Compact Diagram Studio</title>
-    <meta name="description" content="ScriptForge — offline declarative sketchnote, 2D math and engineering diagram compiler for handwritten notes, diagrams and PDFs.">
+    <title>Ruled Studio — Handwriting, 2D Math &amp; Diagram Notes</title>
+    <meta name="description" content="Ruled Studio — offline declarative sketchnote, 2D math and engineering diagram compiler for handwritten notes, diagrams and PDFs.">
     <meta name="author" content="Kanhaiya (@shyler-web)">
-    <meta name="theme-color" content="#111111">
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-title" content="Ruled">
+    <meta name="application-name" content="Ruled">
     <!-- Apply the saved (or system) theme before first paint to avoid a flash. -->
     <script>
         (function () {
@@ -17,21 +19,22 @@
             } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
         })();
     </script>
-    <meta property="og:title" content="ScriptForge — Write the idea. Forge the notes.">
-    <meta property="og:description" content="Offline declarative sketchnote, 2D math and engineering diagram compiler. Handwritten notes, diagrams and PDFs in the browser.">
+    <meta property="og:title" content="Ruled — Write the idea. Rule the notes.">
+    <meta property="og:description" content="Ruled Studio: offline declarative sketchnote, 2D math and engineering diagram compiler. Handwritten notes, diagrams and PDFs in the browser.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://1mystic8u.github.io/scriptforge/">
     <meta property="og:image" content="https://1mystic8u.github.io/scriptforge/docs/showcase/hero-triptych.webp">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="canonical" href="https://1mystic8u.github.io/scriptforge/">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/svg+xml" href="assets/brand/scriptforge-mark.svg">
+    <link rel="icon" type="image/svg+xml" href="assets/brand/ruled-mark.svg">
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/caveat_v23_Wnz6HAc5bAfYB2Q7ZjYY.woff2" crossorigin>
     <!-- Handwriting + UI fonts, self-hosted (see assets/fonts/NOTICE.md) -->
     <link rel="stylesheet" href="assets/styles/fonts.css">
     <link rel="stylesheet" href="assets/styles/design-system.css">
     <link rel="stylesheet" href="assets/styles/app.css">
+    <link rel="stylesheet" href="assets/styles/panels.css">
     <!-- Rough.js for hand-sketched geometric primitives (vendored, MIT, see assets/vendor/rough.LICENSE) -->
     <script src="assets/vendor/rough.js" defer></script>
 </head>
@@ -82,10 +85,10 @@
     <div class="sf-app">
 
     <header class="sf-header">
-        <a class="sf-brand" href="./" aria-label="ScriptForge Studio home">
-            <img src="assets/brand/scriptforge-mark.svg" alt="" width="28" height="28">
-            <h1 class="sf-brand-name">ScriptForge</h1>
-            <span class="sf-badge is-lime sf-hide-sm">Studio</span>
+        <a class="sf-brand" href="./" aria-label="Ruled Studio home">
+            <svg class="sf-brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.75"/><path d="M8 10h11M8 15h11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M7 4v16" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round"/></svg>
+            <h1 class="sf-brand-name">Ruled</h1>
+            <span class="sf-brand-sub sf-hide-sm">studio</span>
         </a>
 
         <!-- Templates menu -->
@@ -95,11 +98,11 @@
             </button>
             <div class="sf-menu-list" role="menu" aria-label="Templates">
                 <div class="sf-menu-label" role="presentation">Demo notes</div>
-                <button type="button" role="menuitem" class="sf-menu-item is-lime" data-action="preset" data-arg="spatial_cheatsheet"><span class="sf-marker sf-marker--square"></span>Spatial Cheat Sheet</button>
-                <button type="button" role="menuitem" class="sf-menu-item is-sage" data-action="preset" data-arg="organic_chem"><span class="sf-marker sf-marker--circle"></span>Organic Chemistry</button>
-                <button type="button" role="menuitem" class="sf-menu-item is-blue" data-action="preset" data-arg="cs_systems"><span class="sf-marker sf-marker--diamond"></span>CS Systems</button>
-                <button type="button" role="menuitem" class="sf-menu-item is-lav" data-action="preset" data-arg="physics_optics"><span class="sf-marker sf-marker--triangle"></span>Physics &amp; Optics</button>
-                <button type="button" role="menuitem" class="sf-menu-item is-sand" data-action="preset" data-arg="three_d_calculus"><span class="sf-marker sf-marker--square"></span>3D &amp; Calculus</button>
+                <button type="button" role="menuitem" class="sf-menu-item" data-action="preset" data-arg="spatial_cheatsheet"><span class="sf-marker sf-marker--square"></span>Spatial Cheat Sheet</button>
+                <button type="button" role="menuitem" class="sf-menu-item" data-action="preset" data-arg="organic_chem"><span class="sf-marker sf-marker--circle"></span>Organic Chemistry</button>
+                <button type="button" role="menuitem" class="sf-menu-item" data-action="preset" data-arg="cs_systems"><span class="sf-marker sf-marker--diamond"></span>CS Systems</button>
+                <button type="button" role="menuitem" class="sf-menu-item" data-action="preset" data-arg="physics_optics"><span class="sf-marker sf-marker--triangle"></span>Physics &amp; Optics</button>
+                <button type="button" role="menuitem" class="sf-menu-item" data-action="preset" data-arg="three_d_calculus"><span class="sf-marker sf-marker--square"></span>3D &amp; Calculus</button>
             </div>
         </div>
 
@@ -116,7 +119,7 @@
                     <input type="file" id="notesFileUpload" class="sr-only" accept=".txt,text/plain,text/markdown">
                 </label>
                 <button type="button" role="menuitem" class="sf-menu-item" data-action="modal" data-arg="vlmModal">
-                    <svg class="sf-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Image Tracer</span><span class="sf-badge is-sand" style="margin-left:auto">Alpha</span>
+                    <svg class="sf-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Image Tracer</span><span class="sf-badge" style="margin-left:auto">Alpha</span>
                 </button>
             </div>
         </div>
@@ -168,7 +171,8 @@
         <!-- EDITOR PANEL -->
         <section id="panelEditor" class="sf-panel is-blue mobile-hidden" aria-label="Markup editor">
             <div class="sf-panel-header">
-                <span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>01 · Markup</span>
+                <div class="sf-panel-head-top"><span class="sf-eyebrow">01 · Write</span><span class="sf-marker sf-marker--circle" aria-hidden="true"></span></div>
+                <div class="sf-panel-head-main"><h2 class="sf-panel-title">Markup</h2></div>
             </div>
 
             <div class="sf-panel-body">
@@ -180,7 +184,7 @@
                             <option value="">Loading notes…</option>
                         </select>
                         <button type="button" id="reloadNoteBtn" class="sf-btn sf-btn--icon" aria-label="Reload the selected note from disk" data-tip="Reload note"><svg class="sf-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
-                        <button type="button" class="sf-btn sf-btn--icon" data-action="downloadSkill" aria-label="Download the ScriptForge AI agent skill" data-tip="AI Skill (.md)" data-tip-align="end"><svg class="sf-icon" aria-hidden="true"><use href="#i-sparkles"/></svg></button>
+                        <button type="button" class="sf-btn sf-btn--icon" data-action="downloadSkill" aria-label="Download the Ruled AI agent skill" data-tip="AI Skill (.md)" data-tip-align="end"><svg class="sf-icon" aria-hidden="true"><use href="#i-sparkles"/></svg></button>
                     </div>
                     <div id="notesStatus" class="hidden sf-hint"></div>
                 </div>
@@ -201,7 +205,7 @@
                 <details class="sf-accordion">
                     <summary class="sf-accordion-summary">
                         <span class="sf-accordion-title">Image tracer</span>
-                        <span class="sf-badge is-sand">Alpha</span>
+                        <span class="sf-badge">Alpha</span>
                         <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </summary>
                     <div class="sf-accordion-body">
@@ -220,9 +224,11 @@
         </section>
 
         <!-- CANVAS PANEL -->
-        <section id="panelPreview" class="sf-panel is-sage" aria-label="Notebook pages">
+        <section id="panelPreview" class="sf-panel" aria-label="Notebook pages">
             <div class="sf-panel-header sf-canvas-bar">
-                <span class="sf-eyebrow is-sage"><span class="sf-marker sf-marker--diamond"></span>02 · Canvas</span>
+                <div class="sf-panel-head-top"><span class="sf-eyebrow">02 · Preview</span><span class="sf-marker sf-marker--diamond" aria-hidden="true"></span></div>
+                <div class="sf-panel-head-main">
+                <h2 class="sf-panel-title">Canvas</h2>
                 <div class="sf-toolrow" style="gap:var(--sp-2);flex-wrap:wrap;justify-content:flex-end">
                     <div class="sf-segment" role="group" aria-label="Zoom">
                         <button type="button" data-action="zoom" data-arg="-0.1" aria-label="Zoom out"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-minus"/></svg></button>
@@ -232,6 +238,7 @@
                     </div>
                     <button type="button" class="sf-btn sf-btn--icon" data-action="expandCanvas" aria-label="Expand canvas" data-tip="Expand canvas (Ctrl/⌘ E)"><svg class="sf-icon" aria-hidden="true"><use href="#i-maximize-2"/></svg></button>
                     <button type="button" class="sf-btn sf-btn--icon" data-action="reseed" aria-label="Re-roll random variation" data-tip="New random variation" data-tip-align="end"><svg class="sf-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+                </div>
                 </div>
             </div>
 
@@ -254,8 +261,11 @@
         <!-- STYLE PANEL -->
         <section id="panelControls" class="sf-panel is-lav mobile-hidden" aria-label="Style controls">
             <div class="sf-panel-header">
-                <span class="sf-eyebrow is-lav"><span class="sf-marker sf-marker--triangle"></span>03 · Style</span>
+                <div class="sf-panel-head-top"><span class="sf-eyebrow">03 · Tune</span><span class="sf-marker sf-marker--triangle" aria-hidden="true"></span></div>
+                <div class="sf-panel-head-main">
+                <h2 class="sf-panel-title">Style</h2>
                 <button type="button" class="sf-btn sf-btn--sm sf-btn--ghost" data-action="resetAll" data-tip="Reset every style control" data-tip-align="end"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Reset all</span></button>
+                </div>
             </div>
 
             <div class="sf-panel-body">
@@ -279,7 +289,7 @@
                 <!-- 01 Hand & Ink -->
                 <details class="sf-accordion" data-section="hand" open>
                     <summary class="sf-accordion-summary">
-                        <span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>01</span>
+                        <span class="sf-num">01</span>
                         <span class="sf-accordion-title">Hand &amp; Ink</span>
                         <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </summary>
@@ -315,7 +325,7 @@
                 <!-- 02 Stroke Physics -->
                 <details class="sf-accordion" data-section="physics">
                     <summary class="sf-accordion-summary">
-                        <span class="sf-eyebrow is-sage"><span class="sf-marker sf-marker--diamond"></span>02</span>
+                        <span class="sf-num">02</span>
                         <span class="sf-accordion-title">Stroke Physics</span>
                         <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </summary>
@@ -338,9 +348,9 @@
                 <!-- 03 Diagrams -->
                 <details class="sf-accordion" data-section="diagram">
                     <summary class="sf-accordion-summary">
-                        <span class="sf-eyebrow is-sand"><span class="sf-marker sf-marker--square"></span>03</span>
+                        <span class="sf-num">03</span>
                         <span class="sf-accordion-title">Diagrams</span>
-                        <span class="sf-badge is-sand">2x HiDPI</span>
+                        <span class="sf-badge">2x HiDPI</span>
                         <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </summary>
                     <div class="sf-accordion-body">
@@ -359,7 +369,7 @@
                 <!-- 04 Paper & Scan -->
                 <details class="sf-accordion" data-section="paper">
                     <summary class="sf-accordion-summary">
-                        <span class="sf-eyebrow is-lav"><span class="sf-marker sf-marker--triangle"></span>04</span>
+                        <span class="sf-num">04</span>
                         <span class="sf-accordion-title">Paper &amp; Scan</span>
                         <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                     </summary>
@@ -417,7 +427,8 @@
     <div id="shortcutsModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
         <div class="sf-modal-card">
             <div class="sf-modal-header">
-                <div>
+                <div class="sf-modal-head">
+                    <span class="sf-eyebrow">Reference</span>
                     <h2 class="sf-modal-title" id="shortcutsTitle">Keyboard shortcuts</h2>
                     <p class="sf-modal-subtitle">Work faster without leaving the keyboard.</p>
                 </div>
@@ -445,7 +456,8 @@
     <div id="insertPaletteModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="insertPaletteTitle">
         <div class="sf-modal-card sf-modal-card--lg insert-palette-card-shell">
             <div class="sf-modal-header">
-                <div>
+                <div class="sf-modal-head">
+                    <span class="sf-eyebrow">40+ blocks</span>
                     <h2 class="sf-modal-title" id="insertPaletteTitle">Insert diagram / block</h2>
                     <p class="sf-modal-subtitle">Search every engine: sketch layouts, CS systems, chemistry, discrete math, physics, 3D, page modes.</p>
                 </div>
@@ -464,7 +476,8 @@
     <div id="canvasExpandModal" class="sf-modal sf-modal--full hidden" role="dialog" aria-modal="true" aria-labelledby="expandTitle">
         <div class="sf-modal-card">
             <div class="sf-modal-header" style="align-items:center">
-                <div>
+                <div class="sf-modal-head">
+                    <span class="sf-eyebrow">Full view</span>
                     <h2 class="sf-modal-title" id="expandTitle">Expanded canvas</h2>
                     <div id="expandedPageCount" class="sf-modal-subtitle">1 page</div>
                 </div>
@@ -481,8 +494,9 @@
     <div id="vlmModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="vlmTitle">
         <div class="sf-modal-card">
             <div class="sf-modal-header">
-                <div>
-                    <h2 class="sf-modal-title" id="vlmTitle">Image Tracer <span class="sf-badge is-sand" style="vertical-align:middle">Alpha</span></h2>
+                <div class="sf-modal-head">
+                    <span class="sf-eyebrow">Alpha</span>
+                    <h2 class="sf-modal-title" id="vlmTitle">Image Tracer</h2>
                     <p class="sf-modal-subtitle">Offline: nothing leaves your device.</p>
                 </div>
                 <button type="button" class="sf-btn sf-btn--ghost sf-btn--icon" data-action="modal" data-arg="vlmModal" aria-label="Close image tracer"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -491,7 +505,7 @@
                 <p class="sf-hint" style="font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--text-2)">
                     Upload a diagram or line drawing. The 1px Zhang-Suen centerline skeletonizer traces it into pen strokes for the Universal Diagram engine.
                 </p>
-                <p class="sf-notice is-sand" style="display:block;color:var(--sand);border-color:color-mix(in srgb,var(--sand) 35%,transparent);background:color-mix(in srgb,var(--sand) 8%,transparent)">
+                <p class="sf-notice" style="display:block">
                     <strong>Alpha:</strong> best with high-contrast line art on a plain background. Photos, shading and dense text may produce rough or incomplete strokes.
                 </p>
                 <label for="vlmImageInput" class="sf-upload">
