@@ -513,7 +513,7 @@ export function renderSvgDiagram(ctx, rc, params, startX, startY, availWidth, ch
         const walk = (node, M, pst, op, depth) => {
             if (depth > 40 || !node.tag) return;
             const tag = node.tag;
-            if (SKIP.has(tag) && !(tag === 'symbol' && node._viaUse) && !(tag === 'defs' && false)) return;
+            if (SKIP.has(tag) && !(tag === 'symbol' && node._viaUse)) return;
             const st = computeStyle(node, pst, defs.rules);
             if (st.display === 'none') return;
             const myOp = op * (Number.isFinite(st.opacity) ? Math.max(0, Math.min(1, st.opacity)) : 1);
