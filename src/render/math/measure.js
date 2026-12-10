@@ -10,6 +10,71 @@ function safeNum(val, fallback = 0) {
     return (typeof val === 'number' && Number.isFinite(val)) ? Math.max(0, val) : fallback;
 }
 
+
+
+/**
+ * Shared geometry for \\xrightarrow-style and long arrows.
+ */
+export function arrowMetrics(n, fs, L = DEFAULT_LINE_SPACING) {
+    const labelFs = fs * 0.62;
+    const mAbove = n.above ? measureMathAST(n.above, labelFs, L) : { width: 0, height: 0, ascent: 0, descent: 0 };
+    const mBelow = n.below ? measureMathAST(n.below, labelFs, L) : { width: 0, height: 0, ascent: 0, descent: 0 };
+    const base = n.labeled ? fs * 1.35 : fs * 1.75;
+    const len = Math.max(base, Math.max(mAbove.width, mBelow.width) + fs * 0.7);
+    return { labelFs, mAbove, mBelow, len, w: len + 12 };
+}
+
+/**
+ * Shared grid layout for matrix / cases / aligned / array environments.
+ */
+export function layoutMatrix(n, fs, L = DEFAULT_LINE_SPACING) {
+    const rows = Array.isArray(n.rows) && n.rows.length > 0 ? n.rows : [[[]]];
+    const rowCount = rows.length;
+    const colCount = Math.max(1, ...rows.map(r => (Array.isArray(r) ? r.length : 1)));
+    const small = !!n.small;
+    const cellFs = fs * (small ? 0.64 : 0.82);
+    const rowPad = small ? 4 : 8;
+    const colWidths = new Array(colCount).fill(0);
+    const rowMetrics = [];
+
+    for (let r = 0; r < rowCount; r++) {
+        let rowAsc = cellFs * 0.75;
+        let rowDesc = cellFs * 0.30;
+        for (let c = 0; c < colCount; c++) {
+            const cellAst = rows[r] && rows[r][c] ? rows[r][c] : [];
+            const mCell = measureMathAST(cellAst, cellFs, L);
+            colWidths[c] = Math.max(colWidths[c], mCell.width);
+            rowAsc = Math.max(rowAsc, mCell.ascent);
+            rowDesc = Math.max(rowDesc, mCell.descent);
+        }
+        rowMetrics.push({ ascent: rowAsc, descent: rowDesc, height: rowAsc + rowDesc + rowPad });
+    }
+
+    const mode = n.mode || (n.bracket === 'cases' ? 'left' : 'center');
+    const arrAlign = String(n.colAlign || '').replace(/[^lcr]/g, '');
+    const colAligns = [];
+    const colGaps = [];
+    for (let c = 0; c < colCount; c++) {
+        let a = 'c';
+        if (mode === 'align') a = c % 2 === 0 ? 'r' : 'l';
+        else if (mode === 'left') a = 'l';
+        else if (mode === 'array') a = arrAlign[c] || 'c';
+        colAligns.push(a);
+        if (c < colCount - 1) {
+            if (mode === 'align') colGaps.push(c % 2 === 0 ? 2 : fs * 1.5);
+            else if (small) colGaps.push(8);
+            else colGaps.push(n.bracket === 'cases' ? 18 : 15);
+        }
+    }
+
+    const hasLeft = n.bracket && n.bracket !== 'none' && n.bracket !== 'rcases';
+    const hasRight = n.bracket && n.bracket !== 'none' && n.bracket !== 'cases' && n.bracket !== 'rcases' ? true : n.bracket === 'rcases';
+    const delimPad = (hasLeft ? 13 : 0) + (hasRight ? 13 : 0) + 8;
+    const totalH = rowMetrics.reduce((acc, rm) => acc + rm.height, 0);
+    const gridW = colWidths.reduce((acc, w) => acc + w, 0) + colGaps.reduce((a, g) => a + g, 0) + delimPad;
+    return { rows, rowCount, colCount, cellFs, colWidths, rowMetrics, colAligns, colGaps, totalH, gridW, hasLeft, hasRight };
+}
+
 /**
  * Measures an array of 2D Math AST nodes at a given `fontSize`.
  * @param {Array} nodes - Parsed AST nodes from `parseLatexToAST`
@@ -93,7 +158,7 @@ export function measureMathAST(nodes, fontSize = 24, lineSpacing = DEFAULT_LINE_
 
             case 'frac':
             case 'binom': {
-                const childScale = n.display ? 0.90 : 0.82;
+                const childScale = n.small ? 0.70 : (n.display ? 0.90 : 0.82);
                 const mNum = measureMathAST(n.num, fs * childScale, L);
                 const mDen = measureMathAST(n.den, fs * childScale, L);
                 const padX = n.type === 'binom' ? 24 : 16;
@@ -123,6 +188,8 @@ export function measureMathAST(nodes, fontSize = 24, lineSpacing = DEFAULT_LINE_
                     descent = Math.max(descent, mBody.descent + 14 + mNote.height);
                 } else if (n.kind === 'overbrace') {
                     ascent = Math.max(ascent, mBody.ascent + 14 + mNote.height);
+                } else if (n.kind === 'check' || n.kind === 'acute' || n.kind === 'grave' || n.kind === 'breve' || n.kind === 'ring' || n.kind === 'lvec') {
+                    ascent = Math.max(ascent, mBody.ascent + 9);
                 } else {
                     ascent = Math.max(ascent, mBody.ascent + 9);
                 }
@@ -160,33 +227,64 @@ export function measureMathAST(nodes, fontSize = 24, lineSpacing = DEFAULT_LINE_
             }
 
             case 'matrix': {
-                const rows = Array.isArray(n.rows) && n.rows.length > 0 ? n.rows : [[[]]];
-                const rowCount = rows.length;
-                const colCount = Math.max(1, ...rows.map(r => (Array.isArray(r) ? r.length : 1)));
-                const cellFs = fs * 0.82;
-                const colWidths = new Array(colCount).fill(0);
-                let totalRowsHeight = 0;
+                const lay = layoutMatrix(n, fs, L);
+                width += lay.gridW;
+                ascent = Math.max(ascent, lay.totalH / 2 + fs * 0.25);
+                descent = Math.max(descent, lay.totalH / 2 - fs * 0.25);
+                break;
+            }
 
-                for (let r = 0; r < rowCount; r++) {
-                    let rowAsc = cellFs * 0.75;
-                    let rowDesc = cellFs * 0.30;
-                    for (let c = 0; c < colCount; c++) {
-                        const cellAst = rows[r] && rows[r][c] ? rows[r][c] : [];
-                        const mCell = measureMathAST(cellAst, cellFs, L);
-                        colWidths[c] = Math.max(colWidths[c], mCell.width);
-                        rowAsc = Math.max(rowAsc, mCell.ascent);
-                        rowDesc = Math.max(rowDesc, mCell.descent);
-                    }
-                    totalRowsHeight += rowAsc + rowDesc + 8;
+            case 'boxed': {
+                const m = measureMathAST(n.body, fs, L);
+                width += m.width + 12;
+                ascent = Math.max(ascent, m.ascent + 6);
+                descent = Math.max(descent, m.descent + 6);
+                break;
+            }
+
+            case 'sdelim': {
+                const scale = typeof n.scale === 'number' ? n.scale : 1;
+                const h = fs * scale;
+                width += n.delim === '‖' ? 11 : 9 + (scale > 1.5 ? 2 : 0);
+                ascent = Math.max(ascent, h / 2 + fs * 0.25 + 2);
+                descent = Math.max(descent, h / 2 - fs * 0.25 + 2);
+                break;
+            }
+
+            case 'arrow': {
+                const g = arrowMetrics(n, fs, L);
+                width += g.w;
+                if (n.above) ascent = Math.max(ascent, fs * 0.25 + 7 + g.mAbove.height);
+                if (n.below) descent = Math.max(descent, g.mBelow.height + 8);
+                if (n.dir === 'harpoons') { ascent = Math.max(ascent, fs * 0.25 + 6); }
+                break;
+            }
+
+            case 'stack': {
+                const mBase = measureMathAST(n.base, fs, L);
+                const mOver = n.over ? measureMathAST(n.over, fs * 0.62, L) : null;
+                const mUnder = n.under ? measureMathAST(n.under, fs * 0.62, L) : null;
+                width += Math.max(mBase.width, mOver ? mOver.width : 0, mUnder ? mUnder.width : 0) + 3;
+                ascent = Math.max(ascent, mBase.ascent + (mOver ? mOver.height + 4 : 0));
+                descent = Math.max(descent, mBase.descent + (mUnder ? mUnder.height + 4 : 0));
+                break;
+            }
+
+            case 'strike': {
+                const m = measureMathAST(n.body, fs, L);
+                width += m.width + 2;
+                ascent = Math.max(ascent, m.ascent);
+                descent = Math.max(descent, m.descent);
+                break;
+            }
+
+            case 'phantom': {
+                const m = measureMathAST(n.body, fs, L);
+                if (n.mode !== 'v') width += m.width;
+                if (n.mode !== 'h') {
+                    ascent = Math.max(ascent, m.ascent);
+                    descent = Math.max(descent, m.descent);
                 }
-
-                const colGap = n.bracket === 'cases' ? 18 : 15;
-                const delimPad = n.bracket === 'none' ? 8 : (n.bracket === 'cases' ? 20 : 26);
-                const gridW = colWidths.reduce((acc, w) => acc + w, 0) + Math.max(0, colCount - 1) * colGap + delimPad;
-
-                width += gridW;
-                ascent = Math.max(ascent, totalRowsHeight * 0.54);
-                descent = Math.max(descent, totalRowsHeight * 0.54);
                 break;
             }
 

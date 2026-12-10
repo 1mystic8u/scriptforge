@@ -5,7 +5,7 @@
  */
 
 import { drawAllographicChar } from '../glyph.js';
-import { measureMathAST } from './measure.js';
+import { measureMathAST, layoutMatrix, arrowMetrics } from './measure.js';
 import { INK_PROFILES } from '../../core/config.js';
 import * as stateMod from '../../core/state.js';
 
@@ -21,6 +21,14 @@ function resolveInkProfile(opts) {
         widthScale: 1.0
     };
 }
+
+const NOOP = () => {};
+const NOOP_RC = {
+    line: NOOP, linearPath: NOOP, curve: NOOP, circle: NOOP, ellipse: NOOP, rectangle: NOOP, path: NOOP, arc: NOOP, polygon: NOOP
+};
+
+const BOLD_STYLES = new Set(['mathbf', 'textbf', 'boldsymbol', 'bm', 'pmb']);
+const SYMBOL_BIGOPS = new Set(['bigcup', 'bigcap', 'bigoplus', 'bigotimes', 'bigodot', 'bigvee', 'bigwedge', 'bigsqcup', 'biguplus']);
 
 /**
  * Draws a stretchy vertical delimiter `(`, `)`, `[`, `]`, `{`, `}`, `|`, `‖`, `⟨`, `⟩`
@@ -143,6 +151,8 @@ function drawHorizontalBrace(rc, x, y, w, pointUp, mathRoughBase, seed) {
  */
 export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, opts = {}) {
     if (!Array.isArray(nodes) || nodes.length === 0) return x;
+    if (!rc) rc = NOOP_RC;
+    if (!opts) opts = {};
 
     let curX = x;
     const fs = (typeof fontSize === 'number' && Number.isFinite(fontSize) && fontSize > 4) ? fontSize : 24;
@@ -164,6 +174,7 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
     for (const n of nodes) {
         if (!n || typeof n !== 'object') continue;
 
+        try {
         switch (n.type) {
             case 'space': {
                 const factor = typeof n.factor === 'number' ? n.factor : 0.22;
@@ -178,13 +189,16 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
                 if (isRelOp) curX += fs * 0.14;
 
                 // Upright slant adjustment for named functions (sin, cos, log, lim)
-                const localOpts = n.type === 'func'
+                const upright = n.type === 'func' || n.upright;
+                const localOpts = upright
                     ? { ...opts, slantAngle: (opts.slantAngle || 0) * 0.25 }
                     : opts;
+                const bold = BOLD_STYLES.has(n.fontStyle);
 
-                for (let c = 0; c < str.length; c++) {
+                for (const glyph of Array.from(str)) {
                     const cIdx = counter.count++;
-                    curX += drawAllographicChar(ctx, str[c], curX, y, fs, cIdx, localOpts);
+                    if (bold) drawAllographicChar(ctx, glyph, curX + 0.9, y, fs, cIdx, localOpts);
+                    curX += drawAllographicChar(ctx, glyph, curX, y, fs, cIdx, localOpts);
                 }
 
                 if (isRelOp) curX += fs * 0.14;
@@ -264,6 +278,21 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
                         [midX + span * 0.35, topY + 3],
                         [midX + span, topY - 2]
                     ], { ...mathRoughBase, seed });
+                } else if (n.kind === 'check') {
+                    const span = Math.min(w * 0.42, 9);
+                    rc.linearPath([[midX - span, topY - 2], [midX, topY + 3], [midX + span, topY - 2]], { ...mathRoughBase, seed });
+                } else if (n.kind === 'acute') {
+                    rc.line(midX - 2, topY + 2, midX + 3, topY - 3, { ...mathRoughBase, seed });
+                } else if (n.kind === 'grave') {
+                    rc.line(midX + 2, topY + 2, midX - 3, topY - 3, { ...mathRoughBase, seed });
+                } else if (n.kind === 'breve') {
+                    const span = Math.min(w * 0.4, 8);
+                    rc.curve([[midX - span, topY - 2], [midX - span * 0.4, topY + 3], [midX + span * 0.4, topY + 3], [midX + span, topY - 2]], { ...mathRoughBase, seed });
+                } else if (n.kind === 'ring') {
+                    rc.circle(midX, topY, 5, { ...mathRoughBase, seed });
+                } else if (n.kind === 'lvec') {
+                    rc.line(startX - 2, topY, endX, topY, { ...mathRoughBase, seed });
+                    rc.linearPath([[startX + 4, topY - 3.5], [startX - 2, topY], [startX + 4, topY + 3.5]], { ...mathRoughBase, seed: counter.count++ });
                 } else if (n.kind === 'dot') {
                     rc.circle(midX, topY, 2.5, { ...mathRoughBase, fill: ink.color, fillStyle: 'solid', seed });
                 } else if (n.kind === 'ddot') {
@@ -288,7 +317,7 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
 
             case 'frac':
             case 'binom': {
-                const childScale = n.display ? 0.90 : 0.82;
+                const childScale = n.small ? 0.70 : (n.display ? 0.90 : 0.82);
                 const childFs = fs * childScale;
                 const mNum = measureMathAST(n.num, childFs);
                 const mDen = measureMathAST(n.den, childFs);
@@ -392,7 +421,7 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
                         limitAdv = Math.max(limitAdv, subEnd - curX);
                     }
                     curX += limitAdv + 6;
-                } else if (n.op === 'sum' || n.op === 'prod' || n.op === 'coprod' || n.op === 'bigcup' || n.op === 'bigcap' || n.op === 'bigoplus') {
+                } else if (n.op === 'sum' || n.op === 'prod' || n.op === 'coprod' || SYMBOL_BIGOPS.has(n.op)) {
                     const opW = fs * 0.92;
                     const blockW = Math.max(opW, mSub.width, mSup.width);
                     const symX = curX + (blockW - opW) / 2;
@@ -456,38 +485,18 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
             }
 
             case 'matrix': {
-                const rows = Array.isArray(n.rows) && n.rows.length > 0 ? n.rows : [[[]]];
-                const rowCount = rows.length;
-                const colCount = Math.max(1, ...rows.map(r => (Array.isArray(r) ? r.length : 1)));
-                const cellFs = fs * 0.82;
-                const colWidths = new Array(colCount).fill(0);
-                const rowMetrics = [];
-
-                for (let r = 0; r < rowCount; r++) {
-                    let rowAsc = cellFs * 0.75;
-                    let rowDesc = cellFs * 0.30;
-                    for (let c = 0; c < colCount; c++) {
-                        const cellAst = rows[r] && rows[r][c] ? rows[r][c] : [];
-                        const mCell = measureMathAST(cellAst, cellFs);
-                        colWidths[c] = Math.max(colWidths[c], mCell.width);
-                        rowAsc = Math.max(rowAsc, mCell.ascent);
-                        rowDesc = Math.max(rowDesc, mCell.descent);
-                    }
-                    rowMetrics.push({ ascent: rowAsc, descent: rowDesc, height: rowAsc + rowDesc + 8 });
-                }
-
-                const totalH = rowMetrics.reduce((acc, rm) => acc + rm.height, 0);
+                const lay = layoutMatrix(n, fs);
+                const { rows, rowCount, colCount, cellFs, colWidths, rowMetrics, colAligns, colGaps, totalH } = lay;
                 const axisY = y - fs * 0.25;
                 const topMatrixY = axisY - totalH / 2;
                 const botMatrixY = topMatrixY + totalH;
 
                 const bracketLeftMap = {
-                    square: '[', paren: '(', pipe: '|', doublepipe: '‖', brace: '{', cases: '{', none: '.'
+                    square: '[', paren: '(', pipe: '|', doublepipe: '‖', brace: '{', cases: '{', none: '.', rcases: '.'
                 };
                 const bracketRightMap = {
-                    square: ']', paren: ')', pipe: '|', doublepipe: '‖', brace: '}', cases: '.', none: '.'
+                    square: ']', paren: ')', pipe: '|', doublepipe: '‖', brace: '}', cases: '.', none: '.', rcases: '}'
                 };
-
                 const leftDelim = bracketLeftMap[n.bracket] || '.';
                 const rightDelim = bracketRightMap[n.bracket] || '.';
 
@@ -495,28 +504,22 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
                     curX += drawStretchyDelimiter(rc, leftDelim, curX, topMatrixY, botMatrixY, mathRoughBase, counter.count++) + 3;
                 }
 
-                const colGap = n.bracket === 'cases' ? 18 : 15;
                 let cellX = curX + 2;
-
                 for (let c = 0; c < colCount; c++) {
                     let curRowTop = topMatrixY;
                     for (let r = 0; r < rowCount; r++) {
                         const rm = rowMetrics[r];
                         const cellAst = rows[r] && rows[r][c] ? rows[r][c] : [];
                         const mCell = measureMathAST(cellAst, cellFs);
-
-                        // Left-align cases/aligned columns; center standard matrices
+                        const al = colAligns[c];
                         let cx = cellX + (colWidths[c] - mCell.width) / 2;
-                        if (n.bracket === 'cases' || n.env === 'aligned' || n.env === 'align') {
-                            cx = (n.env === 'aligned' && c % 2 === 0)
-                                ? cellX + colWidths[c] - mCell.width
-                                : cellX;
-                        }
-                        const cy = curRowTop + rm.ascent + 3;
+                        if (al === 'l') cx = cellX;
+                        else if (al === 'r') cx = cellX + colWidths[c] - mCell.width;
+                        const cy = curRowTop + rm.ascent + (n.small ? 2 : 3);
                         renderMathAST(ctx, rc, cellAst, cx, cy, cellFs, counter, opts);
                         curRowTop += rm.height;
                     }
-                    cellX += colWidths[c] + (c < colCount - 1 ? colGap : 4);
+                    cellX += colWidths[c] + (c < colCount - 1 ? colGaps[c] : 4);
                 }
 
                 curX = cellX;
@@ -527,8 +530,135 @@ export function renderMathAST(ctx, rc, nodes, x, y, fontSize, charCounterRef, op
                 break;
             }
 
-            default:
+            case 'boxed': {
+                const m = measureMathAST(n.body, fs);
+                const boxX = curX + 1;
+                const boxW = m.width + 10;
+                const topY = y - m.ascent - 4;
+                const botY = y + m.descent + 4;
+                rc.rectangle(boxX, topY, boxW, botY - topY, { ...mathRoughBase, seed: counter.count++ });
+                renderMathAST(ctx, rc, n.body, boxX + 5, y, fs, counter, opts);
+                curX += m.width + 12;
                 break;
+            }
+
+            case 'sdelim': {
+                const scale = typeof n.scale === 'number' ? n.scale : 1;
+                const h = fs * scale;
+                const axisY = y - fs * 0.25;
+                const topY = axisY - h / 2 - 1;
+                const botY = axisY + h / 2 + 1;
+                const adv = drawStretchyDelimiter(rc, n.delim, curX, topY, botY, mathRoughBase, counter.count++);
+                curX += Math.max(adv, n.delim === '‖' ? 11 : 9) ;
+                break;
+            }
+
+            case 'arrow': {
+                const g = arrowMetrics(n, fs);
+                const axisY = y - fs * 0.25;
+                const x0 = curX + 5;
+                const x1 = x0 + g.len;
+                const st = { ...mathRoughBase, strokeWidth: 1.65 * (ink.widthScale || 1.0) };
+                const head = (tipX, tipY, dirSign, half) => {
+                    const hx = 5.5 * dirSign;
+                    const pts = half === 'up'
+                        ? [[tipX - hx, tipY - 4.5], [tipX, tipY]]
+                        : (half === 'down' ? [[tipX - hx, tipY + 4.5], [tipX, tipY]] : [[tipX - hx, tipY - 4.5], [tipX, tipY], [tipX - hx, tipY + 4.5]]);
+                    rc.linearPath(pts, { ...st, seed: counter.count++ });
+                };
+                if (n.dir === 'harpoons') {
+                    const gap = 3.2;
+                    const upY = axisY - gap;
+                    const dnY = axisY + gap;
+                    rc.line(x0, upY, x1, upY, { ...st, seed: counter.count++ });
+                    rc.line(x0, dnY, x1, dnY, { ...st, seed: counter.count++ });
+                    if (n.flip) {
+                        head(x0, upY, -1, 'up');
+                        head(x1, dnY, 1, 'down');
+                    } else {
+                        head(x1, upY, 1, 'up');
+                        head(x0, dnY, -1, 'down');
+                    }
+                } else if (n.double) {
+                    const gap = 2.6;
+                    rc.line(x0 + (n.dir === 'right' || n.dir === 'both' ? 0 : 2), axisY - gap, x1 - (n.dir === 'left' || n.dir === 'both' ? 0 : 2), axisY - gap, { ...st, seed: counter.count++ });
+                    rc.line(x0 + (n.dir === 'right' || n.dir === 'both' ? 0 : 2), axisY + gap, x1 - (n.dir === 'left' || n.dir === 'both' ? 0 : 2), axisY + gap, { ...st, seed: counter.count++ });
+                    if (n.dir === 'right' || n.dir === 'both') head(x1, axisY, 1);
+                    if (n.dir === 'left' || n.dir === 'both') head(x0, axisY, -1);
+                } else {
+                    rc.line(x0, axisY, x1, axisY, { ...st, seed: counter.count++ });
+                    if (n.dir === 'right' || n.dir === 'both') head(x1, axisY, 1);
+                    if (n.dir === 'left' || n.dir === 'both') head(x0, axisY, -1);
+                    if (n.hook) {
+                        const hookX = n.dir === 'left' ? x1 : x0;
+                        const sgn = n.dir === 'left' ? 1 : -1;
+                        rc.curve([[hookX, axisY], [hookX + sgn * 4, axisY], [hookX + sgn * 4, axisY - 4.5], [hookX, axisY - 4.5]], { ...st, seed: counter.count++ });
+                    }
+                    if (n.tail) {
+                        rc.line(x0, axisY - 4, x0, axisY + 4, { ...st, seed: counter.count++ });
+                    }
+                }
+                if (n.above) {
+                    const lx = x0 + (g.len - g.mAbove.width) / 2;
+                    renderMathAST(ctx, rc, n.above, lx, axisY - 6 - g.mAbove.descent - (n.dir === 'harpoons' ? 3 : 0), g.labelFs, counter, opts);
+                }
+                if (n.below) {
+                    const lx = x0 + (g.len - g.mBelow.width) / 2;
+                    renderMathAST(ctx, rc, n.below, lx, axisY + 7 + g.mBelow.ascent + (n.dir === 'harpoons' ? 3 : 0), g.labelFs, counter, opts);
+                }
+                curX += g.w;
+                break;
+            }
+
+            case 'stack': {
+                const mBase = measureMathAST(n.base, fs);
+                const mOver = n.over ? measureMathAST(n.over, fs * 0.62) : null;
+                const mUnder = n.under ? measureMathAST(n.under, fs * 0.62) : null;
+                const w = Math.max(mBase.width, mOver ? mOver.width : 0, mUnder ? mUnder.width : 0);
+                renderMathAST(ctx, rc, n.base, curX + (w - mBase.width) / 2, y, fs, counter, opts);
+                if (mOver) renderMathAST(ctx, rc, n.over, curX + (w - mOver.width) / 2, y - mBase.ascent - 3 - mOver.descent, fs * 0.62, counter, opts);
+                if (mUnder) renderMathAST(ctx, rc, n.under, curX + (w - mUnder.width) / 2, y + mBase.descent + 3 + mUnder.ascent, fs * 0.62, counter, opts);
+                curX += w + 3;
+                break;
+            }
+
+            case 'strike': {
+                const m = measureMathAST(n.body, fs);
+                const startX = curX;
+                const endX = renderMathAST(ctx, rc, n.body, startX, y, fs, counter, opts);
+                const w = Math.max(6, endX - startX);
+                const topY = y - m.ascent + 2;
+                const botY = y + m.descent - 2;
+                const midY = y - fs * 0.25;
+                const st = { ...mathRoughBase, strokeWidth: 1.4 * (ink.widthScale || 1.0) };
+                if (n.kind === 'slash') {
+                    const cx = startX + Math.min(w, fs * 0.5) / 2;
+                    rc.line(cx - 4, midY + fs * 0.42, cx + 5, midY - fs * 0.42, { ...st, seed: counter.count++ });
+                } else if (n.kind === 'strike') {
+                    rc.line(startX - 1, midY, endX + 1, midY, { ...st, seed: counter.count++ });
+                } else {
+                    if (n.kind !== 'bcancel') rc.line(startX, botY, endX, topY, { ...st, seed: counter.count++ });
+                    if (n.kind === 'bcancel' || n.kind === 'xcancel') rc.line(startX, topY, endX, botY, { ...st, seed: counter.count++ });
+                }
+                curX = endX + 2;
+                break;
+            }
+
+            case 'phantom': {
+                const m = measureMathAST(n.body, fs);
+                if (n.mode !== 'v') curX += m.width;
+                break;
+            }
+
+            default:
+                if (typeof n.val === 'string' && n.val) {
+                    curX = renderMathAST(ctx, rc, [{ type: 'text', val: n.val }], curX, y, fs, counter, opts);
+                }
+                break;
+        }
+        } catch (err) {
+            try { console.warn('[math] render failed for node', n && n.type, err && err.message); } catch (_) { /* ignore */ }
+            try { curX += measureMathAST([n], fs).width; } catch (_) { curX += fs * 0.5; }
         }
     }
 
