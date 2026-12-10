@@ -92,6 +92,79 @@ function countUnescaped(text, char) {
     return count;
 }
 
+const HTML_BLOCK_OPEN = /<(div|figure|svg|table|details|p|center|section)\b/gi;
+const HTML_BLOCK_CLOSE = /<\/(div|figure|svg|table|details|p|center|section)>/gi;
+
+/**
+ * Masks rich-markdown blocks so line-level checks only see renderable prose:
+ * fenced code and raw HTML/SVG blocks become empty lines, multi-line `$$` and
+ * `\[ \]` display math collapse onto their first line, and `\( \)` becomes `$ $`.
+ * The returned array has the same length, so line numbers stay correct.
+ */
+export function maskRichBlocks(bodyLines) {
+    const out = bodyLines.slice();
+    let fence = null;
+    let htmlDepth = 0;
+    let mathStart = -1;
+    let mathClose = '';
+    let mathChunks = [];
+    for (let i = 0; i < out.length; i++) {
+        const line = out[i];
+        const trimmed = line.trim();
+        if (fence) {
+            if (trimmed.startsWith(fence)) fence = null;
+            out[i] = '';
+            continue;
+        }
+        if (mathStart !== -1) {
+            const end = trimmed.lastIndexOf(mathClose);
+            out[i] = '';
+            if (end !== -1) {
+                mathChunks.push(trimmed.slice(0, end));
+                out[mathStart] = `$$ ${mathChunks.join(' ').trim()} $$`;
+                mathStart = -1;
+            } else {
+                mathChunks.push(trimmed);
+            }
+            continue;
+        }
+        if (htmlDepth > 0) {
+            htmlDepth += (line.match(HTML_BLOCK_OPEN) || []).length - (line.match(HTML_BLOCK_CLOSE) || []).length;
+            out[i] = '';
+            continue;
+        }
+        const fm = trimmed.match(/^(`{3,}|~{3,})/);
+        if (fm) {
+            fence = fm[1];
+            out[i] = '';
+            continue;
+        }
+        if (/^<\/?[a-zA-Z]/.test(trimmed)) {
+            htmlDepth = Math.max(0, (line.match(HTML_BLOCK_OPEN) || []).length - (line.match(HTML_BLOCK_CLOSE) || []).length);
+            out[i] = '';
+            continue;
+        }
+        const openDisplay = trimmed.match(/^(\$\$|\\\[)(.*)$/);
+        if (openDisplay) {
+            const close = openDisplay[1] === '$$' ? '$$' : '\\]';
+            const rest = openDisplay[2];
+            const endIdx = rest.lastIndexOf(close);
+            if (endIdx !== -1) {
+                out[i] = `$$ ${rest.slice(0, endIdx).trim()} $$`;
+            } else {
+                mathStart = i;
+                mathClose = close;
+                mathChunks = [rest];
+                out[i] = '';
+            }
+            continue;
+        }
+        out[i] = line.replace(/\\\((.+?)\\\)/g, (_, m) => `$${m}$`);
+    }
+    if (mathStart !== -1) out[mathStart] = `$$ ${mathChunks.join(' ').trim()} $$`;
+    return out;
+}
+
 function findMathSegments(bodyLines) {
     const segments = [];
     bodyLines.forEach((line, index) => {
@@ -133,7 +206,8 @@ function validateMathSegment(segment, errors, warnings) {
 
     const commandRegex = /\\([a-zA-Z]+)/g;
     let match;
-    while ((match = commandRegex.exec(latex)) !== null) {
+    const latexNoBreaks = latex.replace(/\\\\/g, " ");
+    while ((match = commandRegex.exec(latexNoBreaks)) !== null) {
         const cmd = match[1];
         if (!SUPPORTED_LATEX_COMMANDS.has(cmd)) {
             errors.push({
@@ -292,13 +366,13 @@ export function validateNote(text, { slug = '' } = {}) {
         warnings.push({ line: 2, message: `Frontmatter seed "${meta.seed}" is not a number and will be ignored.` });
     }
     for (const key of Object.keys(meta)) {
-        if (!['title', 'tags', 'font', 'ink', 'paper', 'seed'].includes(key)) {
+        if (!['title', 'tags', 'font', 'ink', 'paper', 'seed', 'summary', 'description', 'color', 'order', 'date', 'author', 'course', 'week'].includes(key)) {
             warnings.push({ line: 2, message: `Unknown frontmatter key "${key}" is ignored.` });
         }
     }
 
     const body = front.body;
-    const bodyLines = body.split(/\r?\n/);
+    const bodyLines = maskRichBlocks(body.split(/\r?\n/));
     const lineOffset = source.slice(0, source.length - body.length).split(/\r?\n/).length - 1;
 
     if (!body.trim()) {

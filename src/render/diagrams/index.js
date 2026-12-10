@@ -13,6 +13,9 @@ import { renderSvgDiagram } from './svgAdapter.js';
 import * as customImgMod from './customImage.js';
 import { renderGraphDiagram } from './graph.js';
 import { renderSketch } from '../sketch/engine.js';
+import { renderMermaid } from './mermaid.js';
+import { renderMdTable } from './mdtable.js';
+import { renderCodeBlock } from './codeblock.js';
 import { extractDiagramLayoutDirectives } from '../spatialLayout.js';
 
 function resolveInkAndSeed(opts, charCounterRef) {
@@ -106,7 +109,13 @@ export function renderHandSketchedDiagram(ctx, rc, specStr, startX, startY, avai
     let usedHeight = 48;
 
     try {
-        if (diagType === 'svg') {
+        if (diagType === 'mermaid') {
+            usedHeight = renderMermaid(ctx, rc, params, startX, startY, clampedWidth, counter, opts, ink, roughOpts);
+        } else if (diagType === 'mdtable') {
+            usedHeight = renderMdTable(ctx, rc, params, startX, startY, clampedWidth, counter, opts, ink, roughOpts);
+        } else if (diagType === 'code') {
+            usedHeight = renderCodeBlock(ctx, rc, params, startX, startY, clampedWidth, counter, opts, ink, roughOpts);
+        } else if (diagType === 'svg') {
             usedHeight = renderSvgDiagram(ctx, rc, params, startX, startY, clampedWidth, counter, opts, ink, roughOpts);
         } else if (diagType === 'grid' || diagType === 'table' || diagType === 'kmap' || diagType === 'bitfield' || diagType === 'array') {
             usedHeight = renderUniversalGrid(ctx, rc, params, startX, startY, clampedWidth, counter, opts, ink, roughOpts);

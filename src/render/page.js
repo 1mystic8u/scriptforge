@@ -22,6 +22,40 @@ import { estimateGraphHeight } from './diagrams/graph.js';
 import { measureSketch } from './sketch/engine.js';
 import { PAGE_PRESETS, parsePageDirective, SpatialExclusionManager } from './spatialLayout.js';
 import { getRoughCanvas } from './roughCache.js';
+import { normalizeRichNote } from './markdown/normalize.js';
+import { estimateSvgHeight } from './diagrams/svgAdapter.js';
+import { estimateMermaidHeight } from './diagrams/mermaid.js';
+import { estimateMdTableHeight } from './diagrams/mdtable.js';
+import { estimateCodeBlockHeight } from './diagrams/codeblock.js';
+
+const CALLOUT_LABELS = {
+    NOTE: 'Note', TIP: 'Tip', IMPORTANT: 'Important', WARNING: 'Warning', CAUTION: 'Caution',
+    INFO: 'Info', EXAMPLE: 'Example', QUESTION: 'Question', SUMMARY: 'Summary', DANGER: 'Danger'
+};
+
+// Private-use markers that wrap each word of a **bold** span so the tokenizer keeps them.
+const BOLD_OPEN = '\uE000';
+const BOLD_CLOSE = '\uE001';
+
+/**
+ * Flattens inline markdown emphasis into renderer tokens: `**bold**` / `__bold__`
+ * words are wrapped in private-use markers, `*em*`, `_em_` and backtick code lose
+ * their markers. `$math$` spans are left untouched.
+ */
+function prepareInlineMarkup(line) {
+    const parts = String(line).split(/(\$[^$]+\$)/g);
+    const wrapBold = (inner) => inner.replace(/(\$[^$]+\$)|(\S+)/g, (m, math, w) => (math ? math : `${BOLD_OPEN}${w}${BOLD_CLOSE}`));
+    let joined = parts.map((part, i) => {
+        if (i % 2 === 1) return part;
+        return part.replace(/`([^`]+)`/g, '$1');
+    }).join('');
+    joined = joined.replace(/\*\*(?=\S)(.+?)\*\*|__(?=\S)(.+?)__/g, (m, a, b) => wrapBold(a ?? b));
+    joined = joined
+        .replace(/(^|[\s(\[])\*(?=[^\s*])([^*]+?)\*(?=$|[\s).,;:!?\]])/g, '$1$2')
+        .replace(/(^|[\s(\[])_(?=[^\s_$])([^_$]+?)_(?=$|[\s).,;:!?\]])/g, '$1$2');
+    return joined;
+}
+
 
 function getNoiseEngine() {
     return noiseMod.noise || noiseMod.default || {
@@ -141,8 +175,17 @@ function resolvePagePreset(opts, pageCfg) {
     return preset;
 }
 
-function estimateDiagramHeight(specStr, lineSpacing = 34, fontFamily = 'Caveat') {
+function estimateDiagramHeight(specStr, lineSpacing = 34, fontFamily = 'Caveat', width = 640, opts = {}) {
     const { diagType, params } = parseDiagramSpec(specStr);
+    const w = Math.min(width || 640, 680);
+    try {
+        if (diagType === 'mermaid') return estimateMermaidHeight(params, w, opts) + 12;
+        if (diagType === 'mdtable') return estimateMdTableHeight(params, w, opts) + 12;
+        if (diagType === 'code') return estimateCodeBlockHeight(params, w, opts) + 12;
+        if (diagType === 'svg' && !params.height) return estimateSvgHeight(params, w) + 12;
+    } catch (err) {
+        console.warn('[Ruled] diagram height estimate failed', err);
+    }
     if (diagType === 'sketch') return Math.max(110, measureSketch(params.body || '', 680, fontFamily).height + 24);
     if (diagType === 'bitfield' || params.fields || params.bits) return 118;
     if (diagType === 'kmap' || params.ones) return 224;
@@ -293,6 +336,8 @@ export function renderFullPage() {
     const topMargin = preset.marginTop;
     const bottomLimitY = H - preset.marginBottom;
     const baseFontSize = opts.fontFamily === 'Caveat' ? 27 : 23;
+    // Font size hint for rich diagram renderers (tables, code, mermaid).
+    opts.baseFontSize = Math.round(baseFontSize * 0.8);
 
     opts.pageLayout = {
         ...preset,
@@ -314,7 +359,7 @@ export function renderFullPage() {
     // Apply subtle 3D perspective scan tilt + zoom on wrapper
     applyWrapperTransform(opts);
 
-    const rawText = collapseDisplayMathBlocks(collapseSketchBlocks(docText));
+    const rawText = collapseDisplayMathBlocks(collapseSketchBlocks(normalizeRichNote(docText).text));
     const rawLines = rawText.split('\n');
     const charCounterRef = { count: 1 };
 
@@ -413,6 +458,26 @@ export function renderFullPage() {
             continue;
         }
 
+        // Horizontal rule (`---` in markdown, normalised to `[HR]`)
+        if (/^\[HR\]$/i.test(line.trim())) {
+            ensureVerticalSpace(lineSpacing);
+            const hrSlot = getTextSlot();
+            const yRule = getBaselineY(curLineIdx) - lineSpacing * 0.32;
+            if (surface.rc) {
+                const ink = INK_PROFILES[opts.inkKey] || INK_PROFILES.ballpoint_blue;
+                surface.rc.line(hrSlot.x1 + 24, yRule, hrSlot.x2 - 24, yRule, {
+                    stroke: ink.secondary || ink.color,
+                    strokeWidth: 1.2,
+                    roughness: opts.diagRoughness * 0.8,
+                    bowing: 0.8,
+                    disableMultiStroke: opts.singlePassStroke,
+                    seed: charCounterRef.count++
+                });
+            }
+            curLineIdx++;
+            continue;
+        }
+
         // A. Diagram block
         const diagMatch = line.trim().match(/^\[DIAGRAM:\s*(.+)\]$/i);
         if (diagMatch) {
@@ -422,7 +487,7 @@ export function renderFullPage() {
             const colB = columnBounds(curColIdx);
 
             let naturalW = colB.width;
-            let naturalH = estimateDiagramHeight(spec, lineSpacing, opts.fontFamily);
+            let naturalH = estimateDiagramHeight(spec, lineSpacing, opts.fontFamily, colB.width, opts);
             if (parsed.diagType === 'sketch') {
                 const m = measureSketch(parsed.params.body || '', colB.width, opts.fontFamily);
                 naturalW = Math.max(100, m.width);
@@ -507,6 +572,57 @@ export function renderFullPage() {
             continue;
         }
 
+        // Block prefixes: blockquotes / callouts (`> `) and list items (`- `, `1. `).
+        let quoteDepth = 0;
+        let calloutKind = null;
+        for (let qm = line.match(/^\s*>\s?/); qm; qm = line.match(/^\s*>\s?/)) {
+            quoteDepth++;
+            line = line.slice(qm[0].length);
+        }
+        if (quoteDepth > 0) {
+            const co = line.match(/^\[!([A-Za-z]+)\][+-]?\s*(.*)$/);
+            if (co) {
+                calloutKind = co[1].toUpperCase();
+                const label = CALLOUT_LABELS[calloutKind] || (calloutKind[0] + calloutKind.slice(1).toLowerCase());
+                line = co[2] ? `**${label}:** ${co[2]}` : `**${label}**`;
+            }
+            if (line.trim() === '') {
+                // Empty quote line: keep the bar continuous but only advance half-heartedly.
+                curLineIdx++;
+                continue;
+            }
+        }
+        let listMarker = null;
+        let listLevel = 0;
+        if (!/^#{1,6}\s/.test(line)) {
+            const lm = line.match(/^(\s*)([-*+•]|\d{1,3}[.)])\s+(?:\[([ xX])\]\s+)?(.*)$/);
+            if (lm) {
+                const lead = lm[1].replace(/\t/g, '  ').length;
+                listLevel = Math.min(6, Math.floor(lead / 2));
+                listMarker = { kind: /^[-*+•]$/.test(lm[2]) ? 'bullet' : 'ordered', text: lm[2], task: lm[3] ?? null };
+                line = lm[4];
+            }
+        }
+        const quoteIndent = quoteDepth * 20;
+        const listIndent = listMarker ? (listLevel + 1) * 26 : 0;
+        const blockIndent = quoteIndent + listIndent;
+        const blockInk = INK_PROFILES[opts.inkKey] || INK_PROFILES.ballpoint_blue;
+        const decorateVisualLine = (left) => {
+            if (!quoteDepth || !surface.rc) return;
+            const yTop = getBaselineY(curLineIdx) - lineSpacing * 0.78;
+            const yBot = getBaselineY(curLineIdx) + lineSpacing * 0.22;
+            for (let q = 0; q < quoteDepth; q++) {
+                const xb = left + 4 + q * 20;
+                surface.rc.line(xb, yTop, xb, yBot, {
+                    stroke: calloutKind || q === 0 ? blockInk.accent || blockInk.color : blockInk.secondary || blockInk.color,
+                    strokeWidth: 2.2,
+                    roughness: opts.diagRoughness * 0.4,
+                    disableMultiStroke: true,
+                    seed: charCounterRef.count++
+                });
+            }
+        };
+
         // C. Section heading
         let lineFontSize = baseFontSize;
         let underlineHeading = false;
@@ -525,14 +641,45 @@ export function renderFullPage() {
         let lineLeft = textSlot.x1;
         let lineRight = textSlot.x2;
 
-        const normalizedLine = line
+        const normalizedLine = prepareInlineMarkup(line)
             .replace(/~~([^~]+)~~/g, (_, inner) => `~~${inner.trim().replace(/\s+/g, '\u00A0')}~~`)
             .replace(/([(\[{])(\$[^$]+\$)/g, '$1 $2')
             .replace(/(\$[^$]+\$)([)\]},.;:!])/g, '$1 $2');
         const tokenRegex = /(~~[^~]+~~|\$[^$]+\$|\S+)/g;
         const tokens = normalizedLine.match(tokenRegex) || [];
 
-        let curX = lineLeft + 10 + (noise.hash(curLineIdx * 31.7 + opts.handSeed) - 0.3) * 8 * opts.baselineDrift;
+        let curX = lineLeft + 10 + blockIndent + (noise.hash(curLineIdx * 31.7 + opts.handSeed) - 0.3) * 8 * opts.baselineDrift;
+        decorateVisualLine(lineLeft);
+        if (listMarker) {
+            const markerX = lineLeft + 10 + quoteIndent + listLevel * 26;
+            const baseY = getBaselineY(curLineIdx);
+            const markerOpts = { ...opts, ink: { ...blockInk, color: blockInk.secondary || blockInk.color } };
+            if (listMarker.task !== null && surface.rc) {
+                const box = lineFontSize * 0.5;
+                surface.rc.rectangle(markerX, baseY - box - 2, box, box, {
+                    stroke: blockInk.color, strokeWidth: 1.3, roughness: opts.diagRoughness * 0.6,
+                    disableMultiStroke: true, seed: charCounterRef.count++
+                });
+                if (/x/i.test(listMarker.task)) {
+                    surface.rc.linearPath([[markerX + 2, baseY - box * 0.5], [markerX + box * 0.45, baseY - 3], [markerX + box + 3, baseY - box - 5]], {
+                        stroke: blockInk.accent || blockInk.color, strokeWidth: 1.8, roughness: 0.4,
+                        disableMultiStroke: true, seed: charCounterRef.count++
+                    });
+                }
+            } else if (listMarker.kind === 'bullet') {
+                const r = Math.max(2.2, lineFontSize * 0.1);
+                const bx = markerX + 6;
+                const by = baseY - lineFontSize * 0.28;
+                if (surface.rc) {
+                    surface.rc.circle(bx, by, r * 2, {
+                        stroke: blockInk.color, fill: listLevel % 2 ? undefined : blockInk.color, fillStyle: 'solid',
+                        strokeWidth: 1.1, roughness: 0.3, disableMultiStroke: true, seed: charCounterRef.count++
+                    });
+                }
+            } else {
+                drawHandwrittenWord(surface.ctx, listMarker.text, markerX, baseY, lineFontSize * 0.92, charCounterRef, markerOpts);
+            }
+        }
 
         for (let t = 0; t < tokens.length; t++) {
             const tok = tokens[t];
@@ -549,7 +696,8 @@ export function renderFullPage() {
                     const ns = getTextSlot();
                     lineLeft = ns.x1;
                     lineRight = ns.x2;
-                    curX = lineLeft + 12;
+                    curX = lineLeft + 12 + blockIndent;
+                    decorateVisualLine(lineLeft);
                 }
 
                 if (m.linesAbove > 0 && curX <= lineLeft + 24) {
@@ -568,8 +716,10 @@ export function renderFullPage() {
                 );
                 curX += lineFontSize * 0.32;
             } else {
-                const isStruck = tok.startsWith('~~') && tok.endsWith('~~') && tok.length > 4;
-                const cleanWord = (isStruck ? tok.slice(2, -2) : tok).replace(/\u00A0/g, ' ');
+                const isBold = tok.includes(BOLD_OPEN) || tok.includes(BOLD_CLOSE);
+                const bareTok = isBold ? tok.split(BOLD_OPEN).join('').split(BOLD_CLOSE).join('') : tok;
+                const isStruck = bareTok.startsWith('~~') && bareTok.endsWith('~~') && bareTok.length > 4;
+                const cleanWord = (isStruck ? bareTok.slice(2, -2) : bareTok).replace(/\u00A0/g, ' ');
                 const estW = cleanWord.length * lineFontSize * 0.46;
 
                 if (curX + estW > lineRight && curX > lineLeft + 30) {
@@ -578,9 +728,11 @@ export function renderFullPage() {
                     const ns = getTextSlot();
                     lineLeft = ns.x1;
                     lineRight = ns.x2;
-                    curX = lineLeft + 12 + (noise.hash(curLineIdx * 19.3) - 0.5) * 6;
+                    curX = lineLeft + 12 + blockIndent + (noise.hash(curLineIdx * 19.3) - 0.5) * 6;
+                    decorateVisualLine(lineLeft);
                 }
 
+                const wordStart = charCounterRef.count;
                 const wAdv = drawHandwrittenWord(
                     surface.ctx,
                     cleanWord,
@@ -591,6 +743,13 @@ export function renderFullPage() {
                     opts,
                     isStruck
                 );
+                if (isBold) {
+                    // Re-trace the same glyphs (same seeds) slightly offset for a heavier pen.
+                    const wordEnd = charCounterRef.count;
+                    charCounterRef.count = wordStart;
+                    drawHandwrittenWord(surface.ctx, cleanWord, curX + 0.8, getBaselineY(curLineIdx) + lineSlopeY + 0.25, lineFontSize, charCounterRef, opts, isStruck);
+                    charCounterRef.count = wordEnd;
+                }
                 const spaceVar = 1.0 + (noise.hash(charCounterRef.count * 7.1) - 0.45) * 0.38 * opts.glyphWarp;
                 curX += wAdv + (lineFontSize * 0.35 * spaceVar);
             }
