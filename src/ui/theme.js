@@ -6,7 +6,7 @@
  * preference live until the user picks a theme explicitly.
  */
 const KEY = 'scriptforge:theme';
-const META_COLOR = { dark: '#111111', light: '#f4f3ef' };
+const META_COLOR = { dark: '#121212', light: '#f2f0ea' };
 
 function readSaved() {
     try {

@@ -7,6 +7,7 @@
 import { PRESETS } from './data/presets.js';
 import { initEvents } from './ui/events.js';
 import { initTheme } from './ui/theme.js';
+import { initPanels } from './ui/panels.js';
 import { applyStylePreset, loadPreset, enableRendering } from './ui/controls.js';
 import { initNotes } from './ui/notes.js';
 import { captureDefaults, restoreSaved, armAutosave } from './ui/persist.js';
@@ -34,13 +35,14 @@ function registerServiceWorker() {
 
 async function bootScriptForge() {
     console.info(
-        '%c ScriptForge Studio %c offline notes • @shyler-web ',
-        'background:#1e293b;color:#38bdf8;font-weight:700;padding:2px 5px;border-radius:4px 0 0 4px',
-        'background:#0ea5e9;color:#f8fafc;padding:2px 5px;border-radius:0 4px 4px 0'
+        '%c Ruled Studio %c offline handwritten notes • fork of ScriptForge by @shyler-web ',
+        'background:#121212;color:#f2f0ea;font-weight:800;padding:2px 6px;border-radius:6px 0 0 6px',
+        'background:#FF4F2B;color:#121212;padding:2px 6px;border-radius:0 6px 6px 0'
     );
 
     captureDefaults();
     initTheme();
+    initPanels();
     initEvents();
 
     const docInput = document.getElementById('docInput');

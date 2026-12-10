@@ -115,7 +115,7 @@ export function downloadTxt() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'scriptforge-notes.txt';
+    link.download = 'ruled-notes.txt';
     document.body.appendChild(link);
     link.click();
     link.remove();

@@ -9,8 +9,11 @@ import { setInk, scheduleRender } from './controls.js';
 import { setHandSeed } from '../core/state.js';
 import { showToast } from './toast.js';
 
-const PUBLIC_INDEX = '/notes/index.json';
-const PRIVATE_INDEX = '/notes/private/index.json';
+// Relative paths so the studio also works under a sub-path (e.g. user.github.io/repo/).
+const PUBLIC_INDEX = 'notes/index.json';
+const PRIVATE_INDEX = 'notes/private/index.json';
+// Private notes are written by a local MCP agent; they never exist on a deployed site.
+const IS_LOCAL = ['localhost', '127.0.0.1', '[::1]', ''].includes(location.hostname);
 const POLL_INTERVAL_MS = 4000;
 
 let entries = [];
@@ -21,7 +24,7 @@ let pollTimer = null;
 let loading = false;
 
 function notePath(id) {
-    return '/notes/' + String(id).split('/').map(encodeURIComponent).join('/') + '.md';
+    return 'notes/' + String(id).split('/').map(encodeURIComponent).join('/') + '.md';
 }
 
 async function fetchIndex(url) {
@@ -219,7 +222,7 @@ export async function initNotes() {
 
     const [publicNotes, privateNotes] = await Promise.all([
         fetchIndex(PUBLIC_INDEX),
-        fetchIndex(PRIVATE_INDEX)
+        IS_LOCAL ? fetchIndex(PRIVATE_INDEX) : Promise.resolve([])
     ]);
 
     entries = [...publicNotes, ...privateNotes];

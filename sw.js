@@ -7,7 +7,7 @@
  *  - Non-GET and cross-origin requests are never touched.
  * Bump CACHE_VERSION to invalidate everything.
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE = `scriptforge-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -18,7 +18,7 @@ const PRECACHE = [
   './assets/styles/design-system.css',
   './assets/styles/app.css',
   './assets/vendor/rough.js',
-  './assets/brand/scriptforge-mark.svg',
+  './assets/brand/ruled-mark.svg',
   './assets/fonts/caveat_v23_Wnz6HAc5bAfYB2Q7aDYYmg8.woff2',
   './assets/fonts/caveat_v23_Wnz6HAc5bAfYB2Q7ZjYY.woff2',
   './assets/fonts/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2',

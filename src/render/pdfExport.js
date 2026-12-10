@@ -141,7 +141,7 @@ export function exportMultiPagePdf() {
     const blob = buildMultiPagePdfBlob(targets);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.download = `ScriptForge_Notebook_${targets.length}p_${Date.now()}.pdf`;
+    link.download = `Ruled_Notebook_${targets.length}p_${Date.now()}.pdf`;
     link.href = url;
     document.body.appendChild(link);
     link.click();
@@ -160,7 +160,7 @@ export function exportCurrentPagePng() {
 
     if (targets.length === 1) {
         const link = document.createElement('a');
-        link.download = `ScriptForge_Scan_${Date.now()}.png`;
+        link.download = `Ruled_Scan_${Date.now()}.png`;
         link.href = targets[0].toDataURL('image/png');
         link.click();
         return;
@@ -182,7 +182,7 @@ export function exportCurrentPagePng() {
     });
 
     const link = document.createElement('a');
-    link.download = `ScriptForge_Scan_${targets.length}Pages_${Date.now()}.png`;
+    link.download = `Ruled_Scan_${targets.length}Pages_${Date.now()}.png`;
     link.href = stitched.toDataURL('image/png');
     link.click();
 }

@@ -1,13 +1,13 @@
 {
-  "name": "ScriptForge Studio",
-  "short_name": "ScriptForge",
+  "name": "Ruled Studio",
+  "short_name": "Ruled",
   "description": "Offline handwritten notes, math and diagram compiler.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
+  "background_color": "#121212",
+  "theme_color": "#121212",
   "icons": [
-    { "src": "assets/brand/scriptforge-mark.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+    { "src": "assets/brand/ruled-mark.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
   ]
 }
