@@ -586,7 +586,7 @@ scripts/
   verify-notes.mjs          Note store, validator and index tests.
   verify-mcp.mjs            End-to-end MCP stdio smoke test.
   qa/                       Headless-Chrome assertion suites.
-assets/                     Self-hosted fonts, compiled Tailwind, vendored Rough.js and brand marks.
+assets/                     Self-hosted fonts, design-system CSS (`assets/styles/design-system.css`), vendored Rough.js and brand marks.
 docs/                       Showcase renders and authoring guide.
 skills/scriptforge-notes/   Complete agent SKILL.md + maintenance checklist.
 ```
@@ -621,11 +621,7 @@ node scripts/qa/harness.mjs scripts/qa/sketch.assertions.js
 QA_VIEWPORT=375,812 node scripts/qa/harness.mjs scripts/qa/mobile.assertions.js
 ```
 
-If you change Tailwind utility classes, regenerate the stylesheet:
-
-```bash
-node scripts/build-tailwind.mjs
-```
+The UI uses a dependency-free design system (`assets/styles/design-system.css`, documented in `docs/DESIGN-SYSTEM.md` with a living style guide at `docs/design-system.html`); there is no CSS build step.
 
 ---
 

@@ -6,27 +6,60 @@
     <title>ScriptForge — Universal Handwriting, 2D Math & Compact Diagram Studio</title>
     <meta name="description" content="ScriptForge — offline declarative sketchnote, 2D math and engineering diagram compiler for handwritten notes, diagrams and PDFs.">
     <meta name="author" content="Kanhaiya (@shyler-web)">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#111111">
     <meta property="og:title" content="ScriptForge — Write the idea. Forge the notes.">
     <meta property="og:description" content="Offline declarative sketchnote, 2D math and engineering diagram compiler. Handwritten notes, diagrams and PDFs in the browser.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://shyler-web.github.io/scriptforge-handwriting/">
     <meta property="og:image" content="https://shyler-web.github.io/scriptforge-handwriting/docs/showcase/hero-triptych.webp">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://shyler-web.github.io/scriptforge-handwriting/">
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="assets/brand/scriptforge-mark.svg">
-    <!-- Rough.js for hand-sketched geometric primitives (vendored, MIT, see assets/vendor/rough.LICENSE) -->
-    <script src="assets/vendor/rough.js"></script>
-    <!-- Lucide Icons (deferred: the studio must boot even when the CDN is unreachable) -->
-    <script src="https://unpkg.com/lucide@1.61.0" defer></script>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/caveat_v23_Wnz6HAc5bAfYB2Q7ZjYY.woff2" crossorigin>
     <!-- Handwriting + UI fonts, self-hosted (see assets/fonts/NOTICE.md) -->
     <link rel="stylesheet" href="assets/styles/fonts.css">
-    <link rel="stylesheet" href="assets/styles/tailwind.css">
+    <link rel="stylesheet" href="assets/styles/design-system.css">
     <link rel="stylesheet" href="assets/styles/app.css">
+    <!-- Rough.js for hand-sketched geometric primitives (vendored, MIT, see assets/vendor/rough.LICENSE) -->
+    <script src="assets/vendor/rough.js" defer></script>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body>
+<!-- Icon sprite: paths from Lucide (https://lucide.dev), ISC licence. Use: <svg class="sf-icon" aria-hidden="true"><use href="#i-name"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-maximize-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+  <symbol id="i-scan-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-file-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-image-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-upload-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+  <symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-layout-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></symbol>
+  <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-loader-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
 
     <!-- Preload Handwriting Fonts -->
-    <div class="font-preload">
+    <div class="font-preload" aria-hidden="true">
         <span style="font-family: 'Caveat'">preload</span>
         <span style="font-family: 'Kalam'">preload</span>
         <span style="font-family: 'Indie Flower'">preload</span>
@@ -34,411 +67,375 @@
         <span style="font-family: 'Shadows Into Light'">preload</span>
     </div>
 
-    <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 px-4 py-2.5">
-        <div class="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand -->
-            <div class="flex items-center gap-3">
-                <img src="assets/brand/scriptforge-mark.svg" alt="" class="w-9 h-9 rounded-xl shadow-lg shadow-indigo-500/20">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-base tracking-tight text-white">ScriptForge Studio</h1>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                            Universal Math + 6 Sketch Waves
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-400 hidden sm:block">Zero-Clone Allography • 2D Spatial Cheat Sheets • Chemistry, CS, Physics & 3D</p>
-                </div>
+    <div class="sf-app">
+
+    <header class="sf-header">
+        <a class="sf-brand" href="./" aria-label="ScriptForge Studio home">
+            <img src="assets/brand/scriptforge-mark.svg" alt="" width="28" height="28">
+            <h1 class="sf-brand-name">ScriptForge</h1>
+            <span class="sf-badge is-lime sf-hide-sm">Studio</span>
+        </a>
+
+        <!-- Templates menu -->
+        <div class="sf-menu" data-menu="templates">
+            <button type="button" class="sf-btn sf-btn--ghost" data-action="menu" data-arg="templates" aria-haspopup="menu" aria-expanded="false" aria-label="Templates">
+                <svg class="sf-icon" aria-hidden="true"><use href="#i-layout-template"/></svg><span class="sf-hide-sm">Templates</span><svg class="sf-icon sf-icon--sm sf-hide-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="sf-menu-list" role="menu" aria-label="Templates">
+                <div class="sf-menu-label" role="presentation">Demo notes</div>
+                <button type="button" role="menuitem" class="sf-menu-item is-lime" data-action="preset" data-arg="spatial_cheatsheet"><span class="sf-marker sf-marker--square"></span>Spatial Cheat Sheet</button>
+                <button type="button" role="menuitem" class="sf-menu-item is-sage" data-action="preset" data-arg="organic_chem"><span class="sf-marker sf-marker--circle"></span>Organic Chemistry</button>
+                <button type="button" role="menuitem" class="sf-menu-item is-blue" data-action="preset" data-arg="cs_systems"><span class="sf-marker sf-marker--diamond"></span>CS Systems</button>
+                <button type="button" role="menuitem" class="sf-menu-item is-lav" data-action="preset" data-arg="physics_optics"><span class="sf-marker sf-marker--triangle"></span>Physics &amp; Optics</button>
+                <button type="button" role="menuitem" class="sf-menu-item is-sand" data-action="preset" data-arg="three_d_calculus"><span class="sf-marker sf-marker--square"></span>3D &amp; Calculus</button>
             </div>
+        </div>
 
-            <!-- Preset Switcher & Export Actions -->
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="flex flex-wrap items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700/70 text-xs">
-                    <span class="px-2 text-slate-400 font-medium hidden md:inline">Demos:</span>
-                    <button data-action="preset" data-arg="spatial_cheatsheet" class="px-2.5 py-1 rounded-md hover:bg-slate-700 text-slate-200 transition font-medium">
-                        Spatial Cheat Sheet
-                    </button>
-                    <button data-action="preset" data-arg="organic_chem" class="px-2.5 py-1 rounded-md hover:bg-slate-700 text-slate-200 transition font-medium">
-                        Organic Chemistry
-                    </button>
-                    <button data-action="preset" data-arg="cs_systems" class="px-2.5 py-1 rounded-md hover:bg-slate-700 text-slate-200 transition font-medium">
-                        CS Systems
-                    </button>
-                    <button data-action="preset" data-arg="physics_optics" class="px-2.5 py-1 rounded-md hover:bg-slate-700 text-slate-200 transition font-medium">
-                        Physics &amp; Optics
-                    </button>
-                    <button data-action="preset" data-arg="three_d_calculus" class="px-2.5 py-1 rounded-md hover:bg-slate-700 text-slate-200 transition font-medium">
-                        3D &amp; Calculus
-                    </button>
-                </div>
+        <div class="sf-header-spacer"></div>
 
-                <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-800/40 hover:bg-emerald-700/60 text-emerald-200 border border-emerald-700/60 text-xs font-semibold transition cursor-pointer" title="Load your own .txt notes file into the editor">
-                    &#128193; Load .txt
-                    <input type="file" id="notesFileUpload" accept=".txt,text/plain,text/markdown" class="hidden">
+        <!-- Import menu -->
+        <div class="sf-menu sf-menu--end" data-menu="import">
+            <button type="button" class="sf-btn sf-btn--ghost" data-action="menu" data-arg="import" aria-haspopup="menu" aria-expanded="false" aria-label="Import">
+                <svg class="sf-icon" aria-hidden="true"><use href="#i-upload"/></svg><span class="sf-hide-sm">Import</span><svg class="sf-icon sf-icon--sm sf-hide-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="sf-menu-list" role="menu" aria-label="Import">
+                <label class="sf-menu-item" role="menuitem" tabindex="-1" for="notesFileUpload" title="Load your own .txt notes file into the editor">
+                    <svg class="sf-icon" aria-hidden="true"><use href="#i-folder-open"/></svg><span>Load .txt file</span>
+                    <input type="file" id="notesFileUpload" class="sr-only" accept=".txt,text/plain,text/markdown">
                 </label>
-
-                <button data-action="modal" data-arg="vlmModal" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition" title="Alpha — offline image tracing; best with high-contrast line art">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
-                    <span>Image Tracer</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">Alpha</span>
+                <button type="button" role="menuitem" class="sf-menu-item" data-action="modal" data-arg="vlmModal">
+                    <svg class="sf-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Image Tracer</span><span class="sf-badge is-sand" style="margin-left:auto">Alpha</span>
                 </button>
+            </div>
+        </div>
 
-                <button id="inspectBtn" data-action="inspect" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition" title="Highlight unique allographic bounding boxes & stroke vectors">
-                    <i data-lucide="scan-eye" class="w-3.5 h-3.5 text-emerald-400"></i>
-                    <span class="hidden sm:inline">Proof of Zero-Clone</span>
-                </button>
+        <button type="button" id="inspectBtn" class="sf-btn sf-btn--ghost" data-action="inspect" aria-pressed="false" data-tip="Highlight each glyph's unique variation" data-tip-align="end">
+            <svg class="sf-icon" aria-hidden="true"><use href="#i-scan-eye"/></svg><span class="sf-hide-sm">Inspect</span>
+        </button>
 
-                <button data-action="exportPdf" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-600/25 transition">
-                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-                    <span>Export PDF</span>
-                </button>
+        <button type="button" class="sf-btn sf-btn--ghost sf-btn--icon sf-hide-sm" data-action="showShortcuts" aria-label="Keyboard shortcuts" data-tip="Shortcuts (?)" data-tip-align="end">
+            <svg class="sf-icon" aria-hidden="true"><use href="#i-keyboard"/></svg>
+        </button>
 
-                <button data-action="exportPng" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
-                    <i data-lucide="image" class="w-3.5 h-3.5 text-indigo-400"></i>
-                    <span class="hidden md:inline">PNG</span>
+        <!-- Export split button -->
+        <div class="sf-btn-group">
+            <button type="button" class="sf-btn sf-btn--primary" data-action="exportPdf">
+                <svg class="sf-icon" aria-hidden="true"><use href="#i-file-down"/></svg><span>Export<span class="sf-hide-sm"> PDF</span></span>
+            </button>
+            <div class="sf-menu sf-menu--end" data-menu="export">
+                <button type="button" class="sf-btn sf-btn--primary sf-btn--icon" data-action="menu" data-arg="export" aria-haspopup="menu" aria-expanded="false" aria-label="More export options">
+                    <svg class="sf-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
                 </button>
+                <div class="sf-menu-list" role="menu" aria-label="Export options">
+                    <button type="button" role="menuitem" class="sf-menu-item" data-action="exportPng"><svg class="sf-icon" aria-hidden="true"><use href="#i-image"/></svg><span>Export PNG</span></button>
+                    <button type="button" role="menuitem" class="sf-menu-item" data-action="downloadTxt"><svg class="sf-icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download .txt</span></button>
+                    <div class="sf-menu-sep" role="separator"></div>
+                    <button type="button" role="menuitem" class="sf-menu-item" data-action="copyMarkup"><svg class="sf-icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy markup</span></button>
+                    <button type="button" role="menuitem" class="sf-menu-item" data-action="shareLink"><svg class="sf-icon" aria-hidden="true"><use href="#i-link"/></svg><span>Copy share link</span></button>
+                    <div class="sf-menu-sep" role="separator"></div>
+                    <button type="button" role="menuitem" class="sf-menu-item" data-action="printPages"><svg class="sf-icon" aria-hidden="true"><use href="#i-printer"/></svg><span>Print</span></button>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- Mobile Responsive View Switcher Bar (< 1024px) -->
-    <nav class="lg:hidden flex items-center justify-around bg-slate-900 border-b border-slate-800 px-2 py-1.5 text-xs font-semibold">
-        <button data-action="mobileTab" data-arg="editor" class="px-3 py-1.5 rounded-lg border border-transparent text-slate-300">1. Markup Editor</button>
-        <button data-action="mobileTab" data-arg="preview" class="px-3 py-1.5 rounded-lg border border-indigo-500 text-indigo-400">2. Notebook Pages</button>
-        <button data-action="mobileTab" data-arg="controls" class="px-3 py-1.5 rounded-lg border border-transparent text-slate-300">3. Ink & Physics</button>
+    <nav class="lg:hidden sf-tabs" aria-label="Workspace view">
+        <button type="button" data-action="mobileTab" data-arg="editor" class="sf-tab border-transparent text-slate-300">Editor</button>
+        <button type="button" data-action="mobileTab" data-arg="preview" class="sf-tab border-indigo-500 text-indigo-400 is-active">Pages</button>
+        <button type="button" data-action="mobileTab" data-arg="controls" class="sf-tab border-transparent text-slate-300">Style</button>
     </nav>
 
-    <main class="flex-1 max-w-[1800px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4">
-        
-        <!-- LEFT PANEL: Structured Input, 2D Math & Universal Diagram Injector (4 Cols) -->
-        <section id="panelEditor" class="mobile-hidden lg:col-span-4 flex flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="file-code-2" class="w-4 h-4 text-indigo-400"></i>
-                    <h2 class="text-sm font-semibold text-white">Document Markup & Universal Blocks</h2>
-                </div>
-                <span id="charStats" class="text-[11px] mono text-slate-400">0 glyphs • 1 page</span>
+    <main class="sf-main">
+
+        <!-- EDITOR PANEL -->
+        <section id="panelEditor" class="sf-panel is-blue mobile-hidden" aria-label="Markup editor">
+            <div class="sf-panel-header">
+                <span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>01 · Markup</span>
             </div>
 
-            <!-- Notes Library: public notes + local private notes written by an MCP agent -->
-            <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl px-2 py-2">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="book-open" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                    <select id="notesSelect" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        <option value="">Loading notes…</option>
-                    </select>
-                    <button id="reloadNoteBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition" title="Reload the selected note from disk">
-                        Reload
-                    </button>
-                    <button data-action="downloadSkill" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition" title="Download the complete ScriptForge agent skill file">
-                        <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
-                        <span>AI Skill</span>
-                    </button>
-                </div>
-                <div id="notesStatus" class="hidden mt-2 text-[11px] text-slate-400"></div>
-            </div>
-
-            <!-- Universal Insert Palette -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button data-action="openInsertPalette" class="flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 font-semibold transition">
-                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                    <span>Insert Diagram / Block</span>
-                </button>
-                <button data-action="expandCanvas" class="flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition">
-                    <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-                    <span>Expand Canvas</span>
-                </button>
-                <span class="text-[10px] text-slate-500">Search 40+ presets: sketch layouts, CS, chemistry, discrete, physics, 3D, page modes…</span>
-            </div>
-
-            <!-- Main Markup Editor -->
-            <div class="relative flex-1 flex flex-col min-h-[340px]">
-                <textarea id="docInput" spellcheck="false" class="w-full flex-1 bg-slate-950/90 text-slate-200 mono text-xs leading-relaxed p-3.5 rounded-xl border border-slate-800 focus:border-indigo-500 focus:outline-none resize-none" placeholder="Write prose, $$ 2D LaTeX equations $$, or [DIAGRAM: ...] blocks..."></textarea>
-            </div>
-
-            <!-- Image Diagram -> 1px Zhang-Suen Skeletonizer Dropzone -->
-            <div class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3">
-                <div class="flex items-center justify-between mb-1.5">
-                    <div class="flex items-center gap-1.5">
-                        <i data-lucide="image-plus" class="w-4 h-4 text-purple-400"></i>
-                        <span class="text-xs font-semibold text-slate-200">Pipeline A: 1px Centerline Image Skeletonizer</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">Alpha</span>
+            <div class="sf-panel-body">
+                <!-- Notes library -->
+                <div class="sf-stack" style="gap:var(--sp-2)">
+                    <div class="sf-toolrow" style="flex-wrap:nowrap">
+                        <label for="notesSelect" class="sr-only">Notes library</label>
+                        <select id="notesSelect" class="sf-select">
+                            <option value="">Loading notes…</option>
+                        </select>
+                        <button type="button" id="reloadNoteBtn" class="sf-btn sf-btn--icon" aria-label="Reload the selected note from disk" data-tip="Reload note"><svg class="sf-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+                        <button type="button" class="sf-btn sf-btn--icon" data-action="downloadSkill" aria-label="Download the ScriptForge AI agent skill" data-tip="AI Skill (.md)" data-tip-align="end"><svg class="sf-icon" aria-hidden="true"><use href="#i-sparkles"/></svg></button>
                     </div>
-                    <label class="cursor-pointer px-2.5 py-1 rounded-md bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 text-[11px] font-medium transition">
-                        <span>Upload Diagram</span>
-                        <input type="file" id="diagramUpload" accept="image/*" class="hidden">
-                    </label>
+                    <div id="notesStatus" class="hidden sf-hint"></div>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-normal">
-                    Alpha tracer: Zhang-Suen 1px thinning and RDP simplification. Best with clean black line art on white paper; photos may need retrying.
-                </p>
-                <div id="uploadedDiagramStatus" class="hidden mt-2 text-[11px] text-emerald-400 flex items-center justify-between bg-emerald-950/40 border border-emerald-800/50 px-2.5 py-1.5 rounded-lg">
-                    <span id="uploadedDiagramName">1px Skeleton extracted!</span>
-                    <button data-action="insertCustomImage" class="underline font-semibold">Insert tag</button>
+
+                <!-- Toolbar -->
+                <div class="sf-toolrow">
+                    <button type="button" class="sf-btn sf-btn--tint" data-action="openInsertPalette" data-tip="Search 40+ diagram &amp; block presets (Ctrl/⌘ K)" data-tip-align="start"><svg class="sf-icon" aria-hidden="true"><use href="#i-layout-grid"/></svg><span>Insert block</span></button>
+                    <button type="button" class="sf-btn" data-action="expandCanvas"><svg class="sf-icon" aria-hidden="true"><use href="#i-maximize-2"/></svg><span>Expand</span></button>
+                </div>
+
+                <!-- Main markup editor -->
+                <div id="editorDropZone" class="sf-dropzone">
+                    <label for="docInput" class="sr-only">Document markup</label>
+                    <textarea id="docInput" class="sf-textarea" spellcheck="false" placeholder="Write prose, $$ 2D LaTeX equations $$, or [DIAGRAM: ...] blocks..."></textarea>
+                </div>
+
+                <!-- Image tracer -->
+                <details class="sf-accordion">
+                    <summary class="sf-accordion-summary">
+                        <span class="sf-accordion-title">Image tracer</span>
+                        <span class="sf-badge is-sand">Alpha</span>
+                        <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="sf-accordion-body">
+                        <p class="sf-hint">Zhang-Suen 1px thinning and RDP simplification. Best with clean black line art on white paper; photos may need retrying.</p>
+                        <div class="sf-toolrow">
+                            <label for="diagramUpload" class="sf-btn sf-btn--sm"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-image-plus"/></svg><span>Upload diagram</span></label>
+                            <input type="file" id="diagramUpload" class="sr-only" accept="image/*">
+                        </div>
+                        <div id="uploadedDiagramStatus" class="hidden sf-notice" data-tone="ok">
+                            <span id="uploadedDiagramName">1px Skeleton extracted!</span>
+                            <button type="button" class="sf-btn sf-btn--sm sf-btn--tint" data-action="insertCustomImage">Insert tag</button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- CANVAS PANEL -->
+        <section id="panelPreview" class="sf-panel is-sage" aria-label="Notebook pages">
+            <div class="sf-panel-header sf-canvas-bar">
+                <span class="sf-eyebrow is-sage"><span class="sf-marker sf-marker--diamond"></span>02 · Canvas</span>
+                <div class="sf-toolrow" style="gap:var(--sp-2);flex-wrap:wrap;justify-content:flex-end">
+                    <div class="sf-segment" role="group" aria-label="Zoom">
+                        <button type="button" data-action="zoom" data-arg="-0.1" aria-label="Zoom out"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                        <button type="button" data-action="zoom" data-arg="reset" id="zoomLabel" class="mono" aria-label="Reset zoom to 100%">100%</button>
+                        <button type="button" data-action="zoom" data-arg="0.1" aria-label="Zoom in"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                        <button type="button" data-action="zoomFit" aria-label="Fit page to width" data-tip="Fit to width"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-scan"/></svg></button>
+                    </div>
+                    <button type="button" class="sf-btn sf-btn--icon" data-action="expandCanvas" aria-label="Expand canvas" data-tip="Expand canvas (Ctrl/⌘ E)"><svg class="sf-icon" aria-hidden="true"><use href="#i-maximize-2"/></svg></button>
+                    <button type="button" class="sf-btn sf-btn--icon" data-action="reseed" aria-label="Re-roll random variation" data-tip="New random variation" data-tip-align="end"><svg class="sf-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+                </div>
+            </div>
+
+            <div class="sf-canvas-area">
+                <div class="sf-canvas-stage">
+                    <div id="pagesContainer">
+                        <canvas id="notebookCanvas" width="820" height="1100" class="notebook-page-canvas" style="max-width:680px" role="img" aria-label="Rendered notebook page"></canvas>
+                    </div>
+                </div>
+                <div id="inspectorLegend" class="hidden sf-legend" role="status">
+                    <div class="sf-legend-chip">
+                        <svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                        <span><strong>Inspector on</strong> · every glyph shows its unique warp, slant and scale</span>
+                        <button type="button" class="sf-btn sf-btn--sm sf-btn--ghost" data-action="inspect">Hide</button>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- CENTER PANEL: Interactive Multi-Page Notebook Stack (5 Cols) -->
-        <section id="panelPreview" class="lg:col-span-5 flex flex-col items-center justify-start bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3 sm:p-4 relative overflow-hidden">
-            <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs font-medium text-slate-300">Multi-Page Vector Canvas</span>
-                    <span id="pageCountBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">1 Page</span>
-                    <span id="renderTimer" class="text-[11px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">18ms</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button data-action="zoom" data-arg="-0.1" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">-</button>
-                    <button data-action="zoom" data-arg="reset" id="zoomLabel" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] mono border border-slate-700">100%</button>
-                    <button data-action="zoom" data-arg="0.1" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700">+</button>
-                    <button data-action="expandCanvas" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition" title="Open the expanded canvas window (or click any page)">
-                        <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-                        <span>Expand</span>
-                    </button>
-                    <button data-action="reseed" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition ml-1" title="Resample all character variations & diagram tremors">
-                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-400"></i>
-                        <span>Re-Roll Seed</span>
-                    </button>
-                </div>
+        <!-- STYLE PANEL -->
+        <section id="panelControls" class="sf-panel is-lav mobile-hidden" aria-label="Style controls">
+            <div class="sf-panel-header">
+                <span class="sf-eyebrow is-lav"><span class="sf-marker sf-marker--triangle"></span>03 · Style</span>
+                <button type="button" class="sf-btn sf-btn--sm sf-btn--ghost" data-action="resetAll" data-tip="Reset every style control" data-tip-align="end"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Reset all</span></button>
             </div>
 
-            <!-- Scrollable Multi-Page Stack Container -->
-            <div class="w-full flex-1 overflow-y-auto max-h-[calc(100vh-9.5rem)] py-2 flex flex-col items-center">
-                <div id="pagesContainer" class="w-full flex flex-col items-center transition-transform duration-200 ease-out">
-                    <canvas id="notebookCanvas" width="820" height="1100" class="notebook-page-canvas w-full max-w-[680px] h-auto rounded-sm paper-shadow bg-white"></canvas>
-                </div>
-            </div>
-
-            <div id="inspectorLegend" class="hidden w-full mt-3 bg-emerald-950/60 border border-emerald-700/50 rounded-xl px-3.5 py-2 text-xs text-emerald-200 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                    <span><strong>Allographic Inspector Active:</strong> Every glyph box shows its unique Perlin warp seed, slant delta ($\Delta\theta$), and scale matrix.</span>
-                </div>
-                <button data-action="inspect" class="text-emerald-300 underline ml-2 shrink-0">Hide</button>
-            </div>
-        </section>
-
-        <!-- RIGHT PANEL: Stroke Physics, Allography & Page Realism Controls (3 Cols) -->
-        <section id="panelControls" class="mobile-hidden lg:col-span-3 flex flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl overflow-y-auto max-h-[calc(100vh-5rem)]">
-            
-            <!-- Section 1: Hand Style & Ink Color -->
-            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-3">
-                <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
-                    <i data-lucide="feather" class="w-4 h-4 text-indigo-400"></i>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">1. Hand Archetype &amp; Ink</h3>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs text-slate-400">Style Preset</label>
-                        <button data-action="stylePresetReset" class="text-[10px] text-indigo-300 underline hover:text-indigo-200">Reset</button>
+            <div class="sf-panel-body">
+                <!-- Style presets -->
+                <div class="sf-stack" style="gap:var(--sp-2)">
+                    <span class="sf-label" id="stylePresetLabel">Style preset</span>
+                    <div id="stylePresetBar" class="sf-chip-row" role="group" aria-labelledby="stylePresetLabel">
+                        <button type="button" data-action="stylePreset" data-arg="classic_blue" title="Classic Blue: natural blue ballpoint on ruled paper" aria-pressed="false" class="sf-chip style-preset-btn" style="--dot:#1b3b8c"><span class="sf-chip-dot"></span>Classic Blue</button>
+                        <button type="button" data-action="stylePreset" data-arg="engineering_grid" title="Engineering Grid: neat navy notes on quad paper" aria-pressed="false" class="sf-chip style-preset-btn" style="--dot:#4a6fd0"><span class="sf-chip-dot"></span>Engineering</button>
+                        <button type="button" data-action="stylePreset" data-arg="pencil_draft" title="Pencil Draft: loose graphite study notes" aria-pressed="false" class="sf-chip style-preset-btn" style="--dot:#8a8f96"><span class="sf-chip-dot"></span>Pencil Draft</button>
+                        <button type="button" data-action="stylePreset" data-arg="cornell_focus" title="Cornell Focus: black gel on Cornell paper" aria-pressed="false" class="sf-chip style-preset-btn" style="--dot:#1e2024"><span class="sf-chip-dot"></span>Cornell</button>
+                        <button type="button" data-action="stylePreset" data-arg="red_pen_notes" title="Red Pen: high-contrast block print for corrections" aria-pressed="false" class="sf-chip style-preset-btn" style="--dot:#c0394b"><span class="sf-chip-dot"></span>Red Pen</button>
+                        <button type="button" data-action="stylePreset" data-arg="clean_print" title="Clean Print: minimal, highly legible notes" aria-pressed="false" class="sf-chip style-preset-btn" style="--dot:#d8d8d8"><span class="sf-chip-dot"></span>Clean Print</button>
                     </div>
-                    <div id="stylePresetBar" class="flex flex-wrap gap-2">
-                        <button data-action="stylePreset" data-arg="classic_blue" title="Classic Blue: natural blue ballpoint on ruled paper" class="style-preset-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-200 transition flex items-center gap-2 hover:bg-slate-700">
-                            <span class="w-2 h-2 rounded-full" style="background:#1b3b8c"></span> Classic Blue
-                        </button>
-                        <button data-action="stylePreset" data-arg="engineering_grid" title="Engineering Grid: neat navy notes on quad paper" class="style-preset-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-200 transition flex items-center gap-2 hover:bg-slate-700">
-                            <span class="w-2 h-2 rounded-full" style="background:#0f1e42"></span> Engineering
-                        </button>
-                        <button data-action="stylePreset" data-arg="pencil_draft" title="Pencil Draft: loose graphite study notes" class="style-preset-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-200 transition flex items-center gap-2 hover:bg-slate-700">
-                            <span class="w-2 h-2 rounded-full" style="background:#4a4e54"></span> Pencil Draft
-                        </button>
-                        <button data-action="stylePreset" data-arg="cornell_focus" title="Cornell Focus: black gel on Cornell paper" class="style-preset-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-200 transition flex items-center gap-2 hover:bg-slate-700">
-                            <span class="w-2 h-2 rounded-full" style="background:#1e2024"></span> Cornell
-                        </button>
-                        <button data-action="stylePreset" data-arg="red_pen_notes" title="Red Pen: high-contrast block print for corrections" class="style-preset-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-200 transition flex items-center gap-2 hover:bg-slate-700">
-                            <span class="w-2 h-2 rounded-full" style="background:#8f1d2c"></span> Red Pen
-                        </button>
-                        <button data-action="stylePreset" data-arg="clean_print" title="Clean Print: minimal, highly legible notes" class="style-preset-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-200 transition flex items-center gap-2 hover:bg-slate-700">
-                            <span class="w-2 h-2 rounded-full" style="background:#181a1f"></span> Clean Print
-                        </button>
-                    </div>
-                    <p id="stylePresetHint" class="text-[10px] text-slate-500 mt-2 leading-normal">Choose a starting look, then fine-tune every slider below.</p>
-                </div>
-
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Base Skeleton Archetype</label>
-                    <select id="fontArchetype" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        <option value="Caveat">Fast Cursive-Print Hybrid (Caveat)</option>
-                        <option value="Kalam">Ballpoint Engineering Notes (Kalam)</option>
-                        <option value="Indie Flower">Rounded Looped Student Script</option>
-                        <option value="Patrick Hand">Neat Architectural Block Print</option>
-                        <option value="Shadows Into Light">QuickSlant Lecture Jottings</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1.5">Pen Ink Pigment Profile</label>
-                    <div class="grid grid-cols-5 gap-1.5">
-                        <button data-action="ink" data-arg="ballpoint_blue" id="ink_ballpoint_blue" class="ink-btn ring-2 ring-indigo-400 rounded-lg p-1.5 bg-slate-900 border border-slate-700 flex flex-col items-center gap-1">
-                            <span class="w-5 h-5 rounded-full bg-[#1a3b8b] shadow-inner"></span>
-                            <span class="text-[10px] text-slate-300">Blue Bic</span>
-                        </button>
-                        <button data-action="ink" data-arg="gel_navy" id="ink_gel_navy" class="ink-btn rounded-lg p-1.5 bg-slate-900 border border-slate-700 flex flex-col items-center gap-1">
-                            <span class="w-5 h-5 rounded-full bg-[#0f1e45] shadow-inner"></span>
-                            <span class="text-[10px] text-slate-300">Dark Gel</span>
-                        </button>
-                        <button data-action="ink" data-arg="pilot_black" id="ink_pilot_black" class="ink-btn rounded-lg p-1.5 bg-slate-900 border border-slate-700 flex flex-col items-center gap-1">
-                            <span class="w-5 h-5 rounded-full bg-[#1e2024] shadow-inner"></span>
-                            <span class="text-[10px] text-slate-300">Black Gel</span>
-                        </button>
-                        <button data-action="ink" data-arg="graphite" id="ink_graphite" class="ink-btn rounded-lg p-1.5 bg-slate-900 border border-slate-700 flex flex-col items-center gap-1">
-                            <span class="w-5 h-5 rounded-full bg-[#4a4e54] shadow-inner"></span>
-                            <span class="text-[10px] text-slate-300">2B Pencil</span>
-                        </button>
-                        <button data-action="ink" data-arg="crimson" id="ink_crimson" class="ink-btn rounded-lg p-1.5 bg-slate-900 border border-slate-700 flex flex-col items-center gap-1">
-                            <span class="w-5 h-5 rounded-full bg-[#8f1d2c] shadow-inner"></span>
-                            <span class="text-[10px] text-slate-300">Red Pen</span>
-                        </button>
+                    <div class="sf-row" style="justify-content:space-between;align-items:flex-start">
+                        <p id="stylePresetHint" class="sf-hint">Choose a starting look, then fine-tune below.</p>
+                        <button type="button" class="sf-btn sf-btn--sm sf-btn--ghost" data-action="stylePresetReset" style="flex:none">Reset preset</button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Section 2: Allographic Variation -->
-            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-3">
-                <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
-                    <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">2. Allographic Stroke Physics</h3>
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Sub-Glyph Elastic Warp</span>
-                        <span id="val_glyphWarp" class="mono text-indigo-400">0.65</span>
+                <!-- 01 Hand & Ink -->
+                <details class="sf-accordion" data-section="hand" open>
+                    <summary class="sf-accordion-summary">
+                        <span class="sf-eyebrow is-blue"><span class="sf-marker sf-marker--circle"></span>01</span>
+                        <span class="sf-accordion-title">Hand &amp; Ink</span>
+                        <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="sf-accordion-body">
+                        <div class="sf-control">
+                            <label class="sf-label" for="fontArchetype" style="margin-bottom:4px">Base hand</label>
+                            <select id="fontArchetype" class="sf-select">
+                                <option value="Caveat">Fast Cursive-Print Hybrid (Caveat)</option>
+                                <option value="Kalam">Ballpoint Engineering Notes (Kalam)</option>
+                                <option value="Indie Flower">Rounded Looped Student Script</option>
+                                <option value="Patrick Hand">Neat Architectural Block Print</option>
+                                <option value="Shadows Into Light">QuickSlant Lecture Jottings</option>
+                            </select>
+                        </div>
+                        <div class="sf-control">
+                            <span class="sf-label" id="inkLabel" style="margin-bottom:4px">Pen ink</span>
+                            <div class="sf-swatch-row" role="group" aria-labelledby="inkLabel">
+                                <button type="button" data-action="ink" data-arg="ballpoint_blue" id="ink_ballpoint_blue" class="sf-swatch ink-btn ring-2 ring-indigo-400 is-active" aria-pressed="true" aria-label="Blue ballpoint ink" style="--ink:#1a3b8b">Blue Bic</button>
+                                <button type="button" data-action="ink" data-arg="gel_navy" id="ink_gel_navy" class="sf-swatch ink-btn" aria-pressed="false" aria-label="Dark navy gel ink" style="--ink:#0f1e45">Dark Gel</button>
+                                <button type="button" data-action="ink" data-arg="pilot_black" id="ink_pilot_black" class="sf-swatch ink-btn" aria-pressed="false" aria-label="Black gel ink" style="--ink:#1e2024">Black Gel</button>
+                                <button type="button" data-action="ink" data-arg="graphite" id="ink_graphite" class="sf-swatch ink-btn" aria-pressed="false" aria-label="2B graphite pencil" style="--ink:#4a4e54">2B Pencil</button>
+                                <button type="button" data-action="ink" data-arg="crimson" id="ink_crimson" class="sf-swatch ink-btn" aria-pressed="false" aria-label="Red pen ink" style="--ink:#8f1d2c">Red Pen</button>
+                            </div>
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="slantAngle">Natural slant</label><span id="val_slantAngle" class="sf-value">-4°</span></div>
+                            <input type="range" class="sf-range" id="slantAngle" min="-18" max="15" step="1" value="-4" style="--p:42.4%">
+                        </div>
+                        <label class="sf-switch-row" for="enableLigatures"><span>Cursive entry/exit ligatures</span><input type="checkbox" class="sf-switch" id="enableLigatures" role="switch" checked></label>
                     </div>
-                    <input type="range" id="glyphWarp" min="0" max="1.2" step="0.05" value="0.65" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
+                </details>
 
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Baseline Drift &amp; Fatigue Wave</span>
-                        <span id="val_baselineDrift" class="mono text-indigo-400">0.45</span>
+                <!-- 02 Stroke Physics -->
+                <details class="sf-accordion" data-section="physics">
+                    <summary class="sf-accordion-summary">
+                        <span class="sf-eyebrow is-sage"><span class="sf-marker sf-marker--diamond"></span>02</span>
+                        <span class="sf-accordion-title">Stroke Physics</span>
+                        <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="sf-accordion-body">
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="glyphWarp">Sub-glyph elastic warp</label><span id="val_glyphWarp" class="sf-value">0.65</span></div>
+                            <input type="range" class="sf-range" id="glyphWarp" min="0" max="1.2" step="0.05" value="0.65" style="--p:54.2%">
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="baselineDrift">Baseline drift &amp; fatigue</label><span id="val_baselineDrift" class="sf-value">0.45</span></div>
+                            <input type="range" class="sf-range" id="baselineDrift" min="0" max="1.2" step="0.05" value="0.45" style="--p:37.5%">
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="pressureVar">Pen pressure &amp; velocity</label><span id="val_pressureVar" class="sf-value">0.55</span></div>
+                            <input type="range" class="sf-range" id="pressureVar" min="0" max="1.0" step="0.05" value="0.55" style="--p:55%">
+                        </div>
                     </div>
-                    <input type="range" id="baselineDrift" min="0" max="1.2" step="0.05" value="0.45" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
+                </details>
 
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Pen Pressure &amp; Velocity Shading</span>
-                        <span id="val_pressureVar" class="mono text-indigo-400">0.55</span>
+                <!-- 03 Diagrams -->
+                <details class="sf-accordion" data-section="diagram">
+                    <summary class="sf-accordion-summary">
+                        <span class="sf-eyebrow is-sand"><span class="sf-marker sf-marker--square"></span>03</span>
+                        <span class="sf-accordion-title">Diagrams</span>
+                        <span class="sf-badge is-sand">2x HiDPI</span>
+                        <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="sf-accordion-body">
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="diagRoughness">Hand tremor (roughness)</label><span id="val_diagRoughness" class="sf-value">0.55</span></div>
+                            <input type="range" class="sf-range" id="diagRoughness" min="0.0" max="2.2" step="0.05" value="0.55" style="--p:25%">
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="diagBowing">Stroke bowing &amp; overshoot</label><span id="val_diagBowing" class="sf-value">0.60</span></div>
+                            <input type="range" class="sf-range" id="diagBowing" min="0" max="2.5" step="0.05" value="0.60" style="--p:24%">
+                        </div>
+                        <label class="sf-switch-row" for="singlePassStroke"><span>Crisp single-pass pen</span><input type="checkbox" class="sf-switch" id="singlePassStroke" role="switch" checked></label>
                     </div>
-                    <input type="range" id="pressureVar" min="0" max="1.0" step="0.05" value="0.55" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
+                </details>
 
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Natural Slant Angle (θ)</span>
-                        <span id="val_slantAngle" class="mono text-indigo-400">-4°</span>
+                <!-- 04 Paper & Scan -->
+                <details class="sf-accordion" data-section="paper">
+                    <summary class="sf-accordion-summary">
+                        <span class="sf-eyebrow is-lav"><span class="sf-marker sf-marker--triangle"></span>04</span>
+                        <span class="sf-accordion-title">Paper &amp; Scan</span>
+                        <svg class="sf-icon sf-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="sf-accordion-body">
+                        <div class="sf-control">
+                            <label class="sf-label" for="paperStyle" style="margin-bottom:4px">Ruling style</label>
+                            <select id="paperStyle" class="sf-select">
+                                <option value="ruled_margin">College Ruled Notebook + Red Margin</option>
+                                <option value="engineering_grid">5mm Engineering Quad Grid Pad</option>
+                                <option value="cornell">Cornell Note-Taking System</option>
+                                <option value="blank_a4">Unruled Heavy Bond A4 Sheet</option>
+                            </select>
+                        </div>
+                        <div class="sf-control">
+                            <label class="sf-label" for="pagePreset" style="margin-bottom:4px">Canvas size / cheat-sheet mode</label>
+                            <select id="pagePreset" class="sf-select">
+                                <option value="a4">A4 Notebook (1 Column)</option>
+                                <option value="a4-2col">A4 Cheat Sheet (2 Columns)</option>
+                                <option value="a3-landscape">A3 Landscape Chart (3 Columns)</option>
+                                <option value="chart-xl">Mega Wall Chart XL (4 Columns)</option>
+                            </select>
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="camShadow">Phone shadow &amp; vignette</label><span id="val_camShadow" class="sf-value">0.35</span></div>
+                            <input type="range" class="sf-range" id="camShadow" min="0" max="0.9" step="0.05" value="0.35" style="--p:38.9%">
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="paperGrain">Paper fibre grain</label><span id="val_paperGrain" class="sf-value">0.40</span></div>
+                            <input type="range" class="sf-range" id="paperGrain" min="0" max="1.0" step="0.05" value="0.40" style="--p:40%">
+                        </div>
+                        <div class="sf-control">
+                            <div class="sf-control-head"><label class="sf-label" for="pageTilt">Spine curvature &amp; tilt</label><span id="val_pageTilt" class="sf-value">0.30</span></div>
+                            <input type="range" class="sf-range" id="pageTilt" min="0" max="1.0" step="0.05" value="0.30" style="--p:30%">
+                        </div>
                     </div>
-                    <input type="range" id="slantAngle" min="-18" max="15" step="1" value="-4" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
-
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-xs text-slate-300">Cursive Entry/Exit Ligatures</span>
-                    <input type="checkbox" id="enableLigatures" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
-                </div>
-            </div>
-
-            <!-- Section 3: 2D Math & Diagram Sketcher -->
-            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-3">
-                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="sigma" class="w-4 h-4 text-amber-400"></i>
-                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">3. 2D Math &amp; Diagram Sketcher</h3>
-                    </div>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">2x HiDPI</span>
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Diagram Hand-Tremor (Roughness)</span>
-                        <span id="val_diagRoughness" class="mono text-indigo-400">0.55</span>
-                    </div>
-                    <input type="range" id="diagRoughness" min="0.0" max="2.2" step="0.05" value="0.55" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Stroke Bowing &amp; Overshoot</span>
-                        <span id="val_diagBowing" class="mono text-indigo-400">0.60</span>
-                    </div>
-                    <input type="range" id="diagBowing" min="0" max="2.5" step="0.05" value="0.60" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
-
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-xs text-slate-300">Crisp Single-Pass Pen</span>
-                    <input type="checkbox" id="singlePassStroke" checked class="w-4 h-4 accent-indigo-500 rounded cursor-pointer">
-                </div>
-            </div>
-
-            <!-- Section 4: Physical Paper & Scan Realism -->
-            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 space-y-3">
-                <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
-                    <i data-lucide="camera" class="w-4 h-4 text-pink-400"></i>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">4. Paper &amp; Scan Realism</h3>
-                </div>
-
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Stationery Ruling Style</label>
-                    <select id="paperStyle" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        <option value="ruled_margin">College Ruled Notebook + Red Margin</option>
-                        <option value="engineering_grid">5mm Engineering Quad Grid Pad</option>
-                        <option value="cornell">Cornell Note-Taking System</option>
-                        <option value="blank_a4">Unruled Heavy Bond A4 Sheet</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="text-xs text-slate-400 block mb-1">Canvas Size / Cheat-Sheet Mode</label>
-                    <select id="pagePreset" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        <option value="a4">A4 Notebook (1 Column)</option>
-                        <option value="a4-2col">A4 Cheat Sheet (2 Columns)</option>
-                        <option value="a3-landscape">A3 Landscape Chart (3 Columns)</option>
-                        <option value="chart-xl">Mega Wall Chart XL (4 Columns)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Phone Shadow &amp; Vignette</span>
-                        <span id="val_camShadow" class="mono text-indigo-400">0.35</span>
-                    </div>
-                    <input type="range" id="camShadow" min="0" max="0.9" step="0.05" value="0.35" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">Paper Fiber Grain</span>
-                        <span id="val_paperGrain" class="mono text-indigo-400">0.40</span>
-                    </div>
-                    <input type="range" id="paperGrain" min="0" max="1.0" step="0.05" value="0.40" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="text-slate-300">3D Spine Curvature &amp; Tilt</span>
-                        <span id="val_pageTilt" class="mono text-indigo-400">0.30</span>
-                    </div>
-                    <input type="range" id="pageTilt" min="0" max="1.0" step="0.05" value="0.30" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
-                </div>
+                </details>
             </div>
         </section>
     </main>
 
-    <!-- Universal Insert Palette Modal -->
-    <div id="insertPaletteModal" class="ui-modal hidden">
-        <div class="ui-modal-card insert-palette-card-shell">
-            <div class="ui-modal-header">
+    <footer id="statusBar" class="sf-statusbar" role="contentinfo">
+        <span><span class="sf-dot" aria-hidden="true"></span><span id="charStats">0 glyphs • 1 page</span></span>
+        <span id="wordStats" class="mobile-hidden">0 words</span>
+        <span id="pageCountBadge">1 Page</span>
+        <span id="renderTimer" class="mobile-hidden">0ms</span>
+        <span class="sf-status-end"><span id="statusZoom" class="mobile-hidden">100%</span></span>
+        <span id="saveStatus" aria-live="polite">Ready</span>
+    </footer>
+
+    </div>
+
+    <div id="toastRegion" class="sf-toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Keyboard shortcuts -->
+    <div id="shortcutsModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+        <div class="sf-modal-card">
+            <div class="sf-modal-header">
                 <div>
-                    <h3 class="ui-modal-title">Insert Diagram / Block</h3>
-                    <p class="ui-modal-subtitle">Search every engine: sketch layouts, CS systems, chemistry, discrete math, physics, 3D, page modes.</p>
+                    <h2 class="sf-modal-title" id="shortcutsTitle">Keyboard shortcuts</h2>
+                    <p class="sf-modal-subtitle">Work faster without leaving the keyboard.</p>
                 </div>
-                <button data-action="closeInsertPalette" class="ui-modal-close" title="Close">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button type="button" class="sf-btn sf-btn--ghost sf-btn--icon" data-action="closeShortcuts" aria-label="Close shortcuts"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="sf-modal-body">
+                <dl class="sf-shortcuts">
+                    <div><dt>Export PDF</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">S</kbd></dd></div>
+                    <div><dt>Export PNG</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">Shift</kbd><kbd class="sf-kbd">S</kbd></dd></div>
+                    <div><dt>Insert block</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">K</kbd></dd></div>
+                    <div><dt>Expand canvas</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">E</kbd></dd></div>
+                    <div><dt>Re-render / re-roll</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">Enter</kbd></dd></div>
+                    <div><dt>Zoom in</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">=</kbd></dd></div>
+                    <div><dt>Zoom out</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">−</kbd></dd></div>
+                    <div><dt>Reset zoom</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">0</kbd></dd></div>
+                    <div><dt>Show shortcuts</dt><dd><kbd class="sf-kbd">?</kbd></dd></div>
+                    <div><dt>Close dialog / menu</dt><dd><kbd class="sf-kbd">Esc</kbd></dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Insert Palette Modal -->
+    <div id="insertPaletteModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="insertPaletteTitle">
+        <div class="sf-modal-card sf-modal-card--lg insert-palette-card-shell">
+            <div class="sf-modal-header">
+                <div>
+                    <h2 class="sf-modal-title" id="insertPaletteTitle">Insert diagram / block</h2>
+                    <p class="sf-modal-subtitle">Search every engine: sketch layouts, CS systems, chemistry, discrete math, physics, 3D, page modes.</p>
+                </div>
+                <button type="button" class="sf-btn sf-btn--ghost sf-btn--icon" data-action="closeInsertPalette" aria-label="Close insert palette"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
             <div class="insert-palette-toolbar">
-                <input id="insertPaletteSearch" type="search" placeholder="Search presets, e.g. B-tree, Venn, surface, Riemann…" class="insert-palette-search" autocomplete="off">
+                <label for="insertPaletteSearch" class="sr-only">Search presets</label>
+                <input id="insertPaletteSearch" type="search" class="sf-field" placeholder="Search presets, e.g. B-tree, Venn, surface, Riemann…" autocomplete="off">
                 <div id="insertPaletteCategories" class="insert-palette-categories"></div>
             </div>
             <div id="insertPaletteGrid" class="insert-palette-grid"></div>
@@ -446,63 +443,51 @@
     </div>
 
     <!-- Expanded Canvas Viewer -->
-    <div id="canvasExpandModal" class="canvas-expand-modal hidden">
-        <div class="canvas-expand-header">
-            <div class="flex items-center gap-3">
-                <i data-lucide="maximize-2" class="w-5 h-5 text-cyan-400"></i>
+    <div id="canvasExpandModal" class="sf-modal sf-modal--full hidden" role="dialog" aria-modal="true" aria-labelledby="expandTitle">
+        <div class="sf-modal-card">
+            <div class="sf-modal-header" style="align-items:center">
                 <div>
-                    <div class="canvas-expand-title">Expanded Canvas</div>
-                    <div id="expandedPageCount" class="canvas-expand-subtitle">1 page</div>
+                    <h2 class="sf-modal-title" id="expandTitle">Expanded canvas</h2>
+                    <div id="expandedPageCount" class="sf-modal-subtitle">1 page</div>
+                </div>
+                <div class="sf-toolrow">
+                    <button type="button" class="sf-btn sf-btn--primary" data-action="exportPdf"><svg class="sf-icon" aria-hidden="true"><use href="#i-file-down"/></svg><span>PDF</span></button>
+                    <button type="button" class="sf-btn" data-action="closeExpandCanvas"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg><span>Close</span><kbd class="sf-kbd">Esc</kbd></button>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button data-action="exportPdf" class="canvas-expand-action">PDF</button>
-                <button data-action="closeExpandCanvas" class="canvas-expand-action primary">Close (Esc)</button>
-            </div>
+            <div id="expandedCanvasStack" class="expanded-canvas-stack"></div>
         </div>
-        <div id="expandedCanvasStack" class="expanded-canvas-stack"></div>
     </div>
 
-    <!-- VLM Document Parser Modal -->
-    <div id="vlmModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
-                    <h3 class="font-bold text-white text-base">Image Tracer <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono align-middle">Alpha</span></h3>
+    <!-- Image Tracer Modal -->
+    <div id="vlmModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="vlmTitle">
+        <div class="sf-modal-card">
+            <div class="sf-modal-header">
+                <div>
+                    <h2 class="sf-modal-title" id="vlmTitle">Image Tracer <span class="sf-badge is-sand" style="vertical-align:middle">Alpha</span></h2>
+                    <p class="sf-modal-subtitle">Offline: nothing leaves your device.</p>
                 </div>
-                <button data-action="modal" data-arg="vlmModal" class="text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <button type="button" class="sf-btn sf-btn--ghost sf-btn--icon" data-action="modal" data-arg="vlmModal" aria-label="Close image tracer"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-                Upload a diagram or line drawing. The offline <strong>1px Zhang-Suen Centerline Skeletonizer</strong> traces it into pen strokes for the Universal Diagram engine — nothing leaves your device.
-            </p>
-            <p class="text-[11px] text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-lg px-3 py-2 leading-relaxed">
-                <strong>Alpha:</strong> best with high-contrast line art on a plain background. Complex photos, shading and dense text may produce rough or incomplete strokes.
-            </p>
-
-            <div class="space-y-3">
-                <div class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-5 text-center transition">
-                    <input type="file" id="vlmImageInput" accept="image/*" class="hidden">
-                    <label for="vlmImageInput" class="cursor-pointer flex flex-col items-center gap-2">
-                        <div class="w-10 h-10 rounded-full bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-                            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
-                        </div>
-                        <span class="text-xs font-semibold text-white">Click to Upload Worksheet or Diagram Image</span>
-                        <span class="text-[11px] text-slate-400">Extracts 2D LaTeX equations, universal tables/circuits, and 1px skeletonized contours</span>
-                    </label>
-                </div>
-
-                <div id="vlmProgress" class="hidden text-xs text-indigo-300 bg-indigo-950/50 border border-indigo-800/50 rounded-lg p-3 flex items-center gap-2">
-                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
-                    <span id="vlmProgressText">Skeletonizing 1px centerlines &amp; parsing 2D layout...</span>
+            <div class="sf-modal-body">
+                <p class="sf-hint" style="font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--text-2)">
+                    Upload a diagram or line drawing. The 1px Zhang-Suen centerline skeletonizer traces it into pen strokes for the Universal Diagram engine.
+                </p>
+                <p class="sf-notice is-sand" style="display:block;color:var(--sand);border-color:color-mix(in srgb,var(--sand) 35%,transparent);background:color-mix(in srgb,var(--sand) 8%,transparent)">
+                    <strong>Alpha:</strong> best with high-contrast line art on a plain background. Photos, shading and dense text may produce rough or incomplete strokes.
+                </p>
+                <label for="vlmImageInput" class="sf-upload">
+                    <span class="sf-upload-icon"><svg class="sf-icon" aria-hidden="true"><use href="#i-upload-cloud"/></svg></span>
+                    <span style="font-weight:600;font-size:var(--fs-sm)">Click to upload a worksheet or diagram image</span>
+                    <span class="sf-hint">PNG, JPG or WebP</span>
+                    <input type="file" id="vlmImageInput" class="sr-only" accept="image/*">
+                </label>
+                <div id="vlmProgress" class="hidden sf-notice" role="status">
+                    <span style="display:inline-flex;align-items:center;gap:8px"><svg class="sf-icon sf-icon--sm sf-spin" aria-hidden="true"><use href="#i-loader-2"/></svg><span id="vlmProgressText">Skeletonizing 1px centerlines &amp; parsing 2D layout...</span></span>
                 </div>
             </div>
-
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
-                <button data-action="modal" data-arg="vlmModal" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium">Close</button>
+            <div class="sf-modal-footer">
+                <button type="button" class="sf-btn" data-action="modal" data-arg="vlmModal">Close</button>
             </div>
         </div>
     </div>
