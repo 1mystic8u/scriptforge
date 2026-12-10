@@ -1,0 +1,13 @@
+{
+  "name": "ScriptForge Studio",
+  "short_name": "ScriptForge",
+  "description": "Offline handwritten notes, math and diagram compiler.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "assets/brand/scriptforge-mark.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ]
+}

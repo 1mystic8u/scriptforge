@@ -8,6 +8,8 @@ export class NoiseEngine {
         this.setSeed(seed);
     }
     setSeed(seed) {
+        // Permutation is a pure function of the seed: skip the rebuild when unchanged.
+        if (this.perm && seed === this.seed) return;
         this.seed = seed;
         this.perm = new Uint8Array(512);
         let s = seed;

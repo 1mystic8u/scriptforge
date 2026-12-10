@@ -8,6 +8,7 @@ import { parseLatexToAST } from '../math/parser.js';
 import { measureMathAST } from '../math/measure.js';
 import { renderMathAST } from '../math/renderer.js';
 import { INK_PROFILES } from '../../core/config.js';
+import { getRoughCanvas } from '../roughCache.js';
 
 /**
  * Draws a crisp hand-drawn rounded rectangle loop (for K-Map Prime Implicant groups & nodes)
@@ -337,8 +338,9 @@ function ctxRoughAdapter(ctx) {
 
 function getRoughRc(ctx) {
     if (!ctx) return null;
-    if (typeof window !== 'undefined' && window.rough && typeof window.rough.canvas === 'function' && ctx.canvas) {
-        return window.rough.canvas(ctx.canvas);
+    if (ctx.canvas) {
+        const cached = getRoughCanvas(ctx.canvas);
+        if (cached) return cached;
     }
     return ctxRoughAdapter(ctx);
 }

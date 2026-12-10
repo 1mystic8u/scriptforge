@@ -7,6 +7,7 @@
 import { splitFrontmatter, SUPPORTED_FONTS, SUPPORTED_INKS, SUPPORTED_PAPERS } from '../../shared/note-format.mjs';
 import { setInk, scheduleRender } from './controls.js';
 import { setHandSeed } from '../core/state.js';
+import { showToast } from './toast.js';
 
 const PUBLIC_INDEX = '/notes/index.json';
 const PRIVATE_INDEX = '/notes/private/index.json';
@@ -47,6 +48,7 @@ function setStatus(message, tone = 'muted') {
     el.classList.toggle('text-emerald-300', tone === 'ok');
     el.classList.toggle('text-rose-300', tone === 'error');
     el.classList.toggle('text-slate-400', tone === 'muted');
+    el.dataset.tone = tone === 'ok' || tone === 'error' ? tone : 'info';
 }
 
 function optionLabel(entry) {
@@ -59,7 +61,7 @@ function populateSelect() {
     if (!select) return;
 
     const previous = select.value;
-    select.innerHTML = '';
+    select.replaceChildren();
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.textContent = entries.length ? 'Open a note…' : 'No notes yet';
@@ -176,6 +178,41 @@ export async function reloadCurrentNote() {
     await loadNote(currentNote.id, { force: true });
 }
 
+/** True for .txt / .md files (by extension or text MIME). */
+export function isNoteFile(file) {
+    return Boolean(file) && (/\.(txt|md|markdown)$/i.test(file.name || '') || file.type === 'text/plain' || file.type === 'text/markdown');
+}
+
+/**
+ * Loads a local text/markdown file into the editor (frontmatter applied to controls).
+ * Shared by the file picker and drag-and-drop.
+ */
+export async function loadLocalFile(file) {
+    try {
+        const text = await file.text();
+        const front = splitFrontmatter(text);
+        applyMeta(front.meta);
+        const editor = document.getElementById('docInput');
+        if (editor) {
+            editor.value = front.body;
+            editor.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        scheduleRender();
+        currentNote = null;
+        lastLoadedText = '';
+        lastLoadedBody = front.body;
+        const select = document.getElementById('notesSelect');
+        if (select) select.value = '';
+        setStatus(`Loaded local file ${file.name}`, 'ok');
+        showToast(`Loaded ${file.name}`);
+        return true;
+    } catch (err) {
+        setStatus(`Could not read ${file.name}: ${err.message}`, 'error');
+        showToast(`Could not read ${file.name}`, 'error');
+        return false;
+    }
+}
+
 export async function initNotes() {
     const select = document.getElementById('notesSelect');
     if (!select) return;
@@ -199,27 +236,8 @@ export async function initNotes() {
     if (upload) {
         upload.addEventListener('change', async (event) => {
             const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            try {
-                const text = await file.text();
-                const front = splitFrontmatter(text);
-                applyMeta(front.meta);
-                const editor = document.getElementById('docInput');
-                if (editor) {
-                    editor.value = front.body;
-                    editor.dispatchEvent(new Event('input', { bubbles: true }));
-                }
-                scheduleRender();
-                currentNote = null;
-                lastLoadedText = '';
-                lastLoadedBody = front.body;
-                select.value = '';
-                setStatus(`Loaded local file ${file.name}`, 'ok');
-            } catch (err) {
-                setStatus(`Could not read ${file.name}: ${err.message}`, 'error');
-            } finally {
-                upload.value = '';
-            }
+            if (file) await loadLocalFile(file);
+            upload.value = '';
         });
     }
 

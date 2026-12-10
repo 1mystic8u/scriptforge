@@ -21,6 +21,7 @@ import { renderHandSketchedDiagram, parseDiagramSpec } from './diagrams/index.js
 import { estimateGraphHeight } from './diagrams/graph.js';
 import { measureSketch } from './sketch/engine.js';
 import { PAGE_PRESETS, parsePageDirective, SpatialExclusionManager } from './spatialLayout.js';
+import { getRoughCanvas } from './roughCache.js';
 
 function getNoiseEngine() {
     return noiseMod.noise || noiseMod.default || {
@@ -206,9 +207,7 @@ function acquirePageSurface(pageIndex, W, H, dpr, opts) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    const rc = typeof window !== 'undefined' && window.rough
-        ? window.rough.canvas(canvas)
-        : null;
+    const rc = getRoughCanvas(canvas);
 
     const layout = opts.pageLayout || {};
     const lineSpacing = layout.lineSpacing || 34;
@@ -256,6 +255,21 @@ function finalizePageSurfaces(totalPagesUsed, W, H, opts) {
 }
 
 /**
+ * Applies zoom + the subtle 3D scan tilt to the page wrapper. This is a pure CSS
+ * transform, so zoom changes never need a canvas re-render (pageTilt itself still
+ * does: the spine/lighting pass in paper.js reads it).
+ */
+export function applyWrapperTransform(opts = null) {
+    const wrapper = document.getElementById('canvasWrapper') || document.getElementById('pagesContainer');
+    if (!wrapper) return;
+    const tilt = opts ? opts.pageTilt : getRenderOptions().pageTilt;
+    const tiltDeg = (tilt * 0.85).toFixed(2);
+    const zoom = state.zoomLevel || 1.0;
+    wrapper.style.transform = `scale(${zoom}) perspective(1400px) rotateZ(-${(tiltDeg * 0.25).toFixed(2)}deg) rotateX(${tiltDeg}deg)`;
+    wrapper.style.transformOrigin = 'top center';
+}
+
+/**
  * Renders the entire document across 1 or more notebook pages.
  */
 export function renderFullPage() {
@@ -297,14 +311,8 @@ export function renderFullPage() {
         return { left, right: left + colW, width: colW };
     };
 
-    // Apply subtle 3D perspective scan tilt on wrapper
-    const wrapper = document.getElementById('canvasWrapper') || document.getElementById('pagesContainer');
-    if (wrapper) {
-        const tiltDeg = (opts.pageTilt * 0.85).toFixed(2);
-        const zoom = state.zoomLevel || 1.0;
-        wrapper.style.transform = `scale(${zoom}) perspective(1400px) rotateZ(-${(tiltDeg * 0.25).toFixed(2)}deg) rotateX(${tiltDeg}deg)`;
-        wrapper.style.transformOrigin = 'top center';
-    }
+    // Apply subtle 3D perspective scan tilt + zoom on wrapper
+    applyWrapperTransform(opts);
 
     const rawText = collapseDisplayMathBlocks(collapseSketchBlocks(docText));
     const rawLines = rawText.split('\n');
@@ -609,9 +617,15 @@ export function renderFullPage() {
     const elapsed = Math.round(performance.now() - t0);
     const timerEl = document.getElementById('renderTimer');
     if (timerEl) timerEl.textContent = `${elapsed}ms`;
+    const wordsEl = document.getElementById('wordStats');
+    if (wordsEl) {
+        const words = rawValue.trim() ? rawValue.trim().split(/\s+/).length : 0;
+        wordsEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    }
     const statsEl = document.getElementById('charStats');
     if (statsEl) {
-        statsEl.textContent = `${charCounterRef.count - 1} glyphs • ${totalPages} ${totalPages === 1 ? 'page' : 'pages'}${cols > 1 ? ` • ${cols} cols` : ''} • 2x HiDPI`;
+        // Page count lives in #pageCountBadge next to this in the status bar.
+        statsEl.textContent = `${charCounterRef.count - 1} glyphs${cols > 1 ? ` • ${cols} cols` : ''}`;
     }
 }
 
