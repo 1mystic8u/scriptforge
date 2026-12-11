@@ -8,7 +8,7 @@
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
     "verify": "node scripts/verify-waves.mjs && node scripts/verify-sketch.mjs && node scripts/verify-spatial.mjs && node scripts/verify-skill.mjs && npm run -s verify:rich",
-    "verify:rich": "node scripts/verify-rich.mjs && node scripts/verify-math.mjs && node scripts/verify-svg.mjs && node scripts/verify-diagrams-rich.mjs && node scripts/verify-mermaid-charts.mjs && node scripts/verify-images.mjs && node scripts/verify-glyph-marks.mjs",
+    "verify:rich": "node scripts/verify-rich.mjs && node scripts/verify-math.mjs && node scripts/verify-svg.mjs && node scripts/verify-diagrams-rich.mjs && node scripts/verify-mermaid-charts.mjs && node scripts/verify-mermaid-graphs.mjs && node scripts/verify-images.mjs && node scripts/verify-glyph-marks.mjs",
     "verify:sketch": "node scripts/verify-sketch.mjs",
     "verify:spatial": "node scripts/verify-spatial.mjs",
     "verify:skill": "node scripts/verify-skill.mjs",

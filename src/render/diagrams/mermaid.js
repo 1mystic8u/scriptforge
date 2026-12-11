@@ -16,9 +16,10 @@ import {
     textWidth, drawText, drawRoundedBox, withInk, strokeOpts, scaled, mathMetrics, splitMath
 } from './codeblock.js';
 import { planMermaidChart } from './mermaidCharts.js';
+import { planMermaidGraph } from './mermaidGraphs.js';
 
 // Extra diagram kinds live in their own modules; each returns null for kinds it does not own.
-const EXTRA_PLANNERS = [planMermaidChart];
+const EXTRA_PLANNERS = [planMermaidChart, planMermaidGraph];
 
 const MAX_NODES = 160;
 
