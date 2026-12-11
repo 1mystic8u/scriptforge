@@ -146,7 +146,7 @@ export function renderHandSketchedDiagram(ctx, rc, specStr, startX, startY, avai
             usedHeight = renderUniversalGrid(ctx, rc, params, startX, startY, clampedWidth, counter, opts, ink, roughOpts);
         }
     } catch (err) {
-        console.warn('[ScriptForge Diagram Engine] Graceful recovery on spec:', specStr, err);
+        console.warn('[Ruled diagrams] Graceful recovery on spec:', specStr, err);
     }
 
     ctx.restore();

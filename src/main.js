@@ -28,14 +28,14 @@ function registerServiceWorker() {
     // Deployed (https) builds only: on a local dev server a cached shell would hide edits.
     if (location.protocol !== 'https:') return;
     const register = () => navigator.serviceWorker.register('./sw.js').catch((err) =>
-        console.warn('[ScriptForge] service worker unavailable:', err.message));
+        console.warn('[Ruled] service worker unavailable:', err.message));
     if (document.readyState === 'complete') register();
     else window.addEventListener('load', register, { once: true });
 }
 
 async function bootScriptForge() {
     console.info(
-        '%c Ruled Studio %c offline handwritten notes • fork of ScriptForge by @shyler-web ',
+        '%c Ruled Studio %c offline handwritten notes • thanks to ScriptForge for the inspiration ',
         'background:#121212;color:#f2f0ea;font-weight:800;padding:2px 6px;border-radius:6px 0 0 6px',
         'background:#DC8D74;color:#121212;padding:2px 6px;border-radius:0 6px 6px 0'
     );
@@ -82,7 +82,7 @@ async function bootScriptForge() {
     if (restoredMessage) showToast(restoredMessage, 'info');
 
     whenIdle(() => {
-        initNotes().catch((err) => console.warn('[ScriptForge] notes library unavailable:', err.message));
+        initNotes().catch((err) => console.warn('[Ruled] notes library unavailable:', err.message));
     });
     registerServiceWorker();
 }

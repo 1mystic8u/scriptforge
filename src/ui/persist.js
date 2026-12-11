@@ -72,7 +72,7 @@ export function saveNow() {
         setStatus(`Saved · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`);
     } catch (err) {
         setStatus('Not saved');
-        console.warn('[ScriptForge] autosave failed:', err && err.message);
+        console.warn('[Ruled] autosave failed:', err && err.message);
     }
 }
 
@@ -146,7 +146,7 @@ export function restoreSaved() {
         const hadText = applySaved(data);
         return hadText ? 'saved' : null;
     } catch (err) {
-        console.warn('[ScriptForge] restore failed:', err && err.message);
+        console.warn('[Ruled] restore failed:', err && err.message);
         return null;
     }
 }

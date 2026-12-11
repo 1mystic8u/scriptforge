@@ -1,9 +1,9 @@
 {
-  "name": "scriptforge-handwriting",
-  "version": "1.2.0",
+  "name": "ruled-studio",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "ScriptForge \u2014 Offline Declarative Sketchnote, 2D Math & Engineering Diagram Compiler with MCP Server for AI Coding Agents",
+  "description": "Ruled Studio: offline handwritten notebook compiler for Markdown, LaTeX, SVG, Mermaid and engineering diagrams, with an MCP server for AI agents",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",

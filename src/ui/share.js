@@ -56,7 +56,7 @@ export async function readSharedDoc() {
     try {
         return await decodeDoc(hash.slice(HASH_KEY.length));
     } catch (err) {
-        console.warn('[ScriptForge] shared link could not be decoded:', err.message);
+        console.warn('[Ruled] shared link could not be decoded:', err.message);
         showToast('That share link could not be read', 'error');
         return null;
     }

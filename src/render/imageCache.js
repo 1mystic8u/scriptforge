@@ -24,7 +24,7 @@ function notifyLater() {
             const Ev = typeof CustomEvent === 'function' ? CustomEvent : null;
             window.dispatchEvent(Ev ? new Ev(IMAGE_LOADED_EVENT) : new Event(IMAGE_LOADED_EVENT));
         } catch (err) {
-            console.warn('[ScriptForge] image notify failed:', err);
+            console.warn('[Ruled] image notify failed:', err);
         }
     }, 60);
 }
@@ -81,7 +81,7 @@ export function getImage(src) {
         };
         img.src = url;
     } catch (err) {
-        console.warn('[ScriptForge] image load failed:', err);
+        console.warn('[Ruled] image load failed:', err);
         entry.status = 'error';
         entry.img = null;
     }

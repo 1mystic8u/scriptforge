@@ -11,6 +11,6 @@ export function onChange(fn) {
 
 export function emitChange(reason = '') {
     for (const fn of listeners) {
-        try { fn(reason); } catch (err) { console.warn('[ScriptForge] change listener failed:', err); }
+        try { fn(reason); } catch (err) { console.warn('[Ruled] change listener failed:', err); }
     }
 }

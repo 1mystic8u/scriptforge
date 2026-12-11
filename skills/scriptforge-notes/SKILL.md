@@ -1,21 +1,21 @@
 ---
 name: scriptforge-notes
-description: Author, validate, update and render ScriptForge Studio handwritten notes, diagrams and declarative sketch scenes.
+description: Author, validate, update and render Ruled Studio handwritten notes, diagrams and declarative sketch scenes.
 version: 1.1.0
 updated: 2026-12-10
-maintainer: ScriptForge
+maintainer: Ruled
 ---
 
-# ScriptForge Notes — Complete Agent Skill
+# Ruled Notes — Complete Agent Skill
 
-This is the operating manual for an AI agent that writes notes for **ScriptForge
+This is the operating manual for an AI agent that writes notes for **Ruled
 Studio**. It covers the note format, every diagram family, the `[sketch]` DSL,
 2D page placement, validation and the local maintenance contract.
 
 **Source of truth:** `skills/scriptforge-notes/SKILL.md`.
 The living authoring reference is `docs/notes-authoring.md`; keep both in sync.
 
-This skill is portable: every path is relative to the ScriptForge project root.
+This skill is portable: every path is relative to the Ruled project root.
 It does not depend on a particular machine, user or operating system.
 
 ---
@@ -35,7 +35,7 @@ Never claim a note is correct without a passing `validate_note`.
 Studio:
 
 ```bash
-# from the ScriptForge project root
+# from the Ruled project root
 npm run dev          # http://localhost:8000
 ```
 

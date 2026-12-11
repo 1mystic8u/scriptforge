@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ruled Studio — Handwriting, 2D Math &amp; Diagram Notes</title>
     <meta name="description" content="Ruled Studio — offline declarative sketchnote, 2D math and engineering diagram compiler for handwritten notes, diagrams and PDFs.">
-    <meta name="author" content="Kanhaiya (@shyler-web)">
+    <meta name="author" content="Ruled Studio">
     <meta name="theme-color" content="#121212">
     <meta name="apple-mobile-web-app-title" content="Ruled">
     <meta name="application-name" content="Ruled">
@@ -491,34 +491,63 @@
 
     <!-- Image Tracer Modal -->
     <div id="vlmModal" class="sf-modal hidden" role="dialog" aria-modal="true" aria-labelledby="vlmTitle">
-        <div class="sf-modal-card">
+        <div class="sf-modal-card sf-modal-card--lg">
             <div class="sf-modal-header">
                 <div class="sf-modal-head">
-                    <span class="sf-eyebrow">Alpha</span>
+                    <span class="sf-eyebrow">Offline</span>
                     <h2 class="sf-modal-title" id="vlmTitle">Image Tracer</h2>
-                    <p class="sf-modal-subtitle">Offline: nothing leaves your device.</p>
+                    <p class="sf-modal-subtitle">Turns a drawing or photo into pen strokes. Nothing leaves your device.</p>
                 </div>
                 <button type="button" class="sf-btn sf-btn--ghost sf-btn--icon" data-action="modal" data-arg="vlmModal" aria-label="Close image tracer"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
             <div class="sf-modal-body">
-                <p class="sf-hint" style="font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--text-2)">
-                    Upload a diagram or line drawing. The 1px Zhang-Suen centerline skeletonizer traces it into pen strokes for the Universal Diagram engine.
-                </p>
-                <p class="sf-notice" style="display:block">
-                    <strong>Alpha:</strong> best with high-contrast line art on a plain background. Photos, shading and dense text may produce rough or incomplete strokes.
-                </p>
-                <label for="vlmImageInput" class="sf-upload">
-                    <span class="sf-upload-icon"><svg class="sf-icon" aria-hidden="true"><use href="#i-upload-cloud"/></svg></span>
-                    <span style="font-weight:600;font-size:var(--fs-sm)">Click to upload a worksheet or diagram image</span>
-                    <span class="sf-hint">PNG, JPG or WebP</span>
-                    <input type="file" id="vlmImageInput" class="sr-only" accept="image/*">
-                </label>
-                <div id="vlmProgress" class="hidden sf-notice" role="status">
-                    <span style="display:inline-flex;align-items:center;gap:8px"><svg class="sf-icon sf-icon--sm sf-spin" aria-hidden="true"><use href="#i-loader-2"/></svg><span id="vlmProgressText">Skeletonizing 1px centerlines &amp; parsing 2D layout...</span></span>
+                <div class="tracer-grid">
+                    <div class="sf-stack tracer-main">
+                        <label for="vlmImageInput" id="vlmDrop" class="sf-upload">
+                            <span class="sf-upload-icon"><svg class="sf-icon" aria-hidden="true"><use href="#i-upload-cloud"/></svg></span>
+                            <span style="font-weight:600;font-size:var(--fs-sm)">Drop an image here, choose a file, or paste</span>
+                            <span class="sf-hint">PNG, JPG, WebP or GIF. Press Ctrl/Cmd+V to paste from the clipboard.</span>
+                            <input type="file" id="vlmImageInput" class="sr-only" accept="image/*">
+                        </label>
+                        <div class="tracer-preview-wrap">
+                            <canvas id="vlmPreview" class="tracer-preview" width="640" height="420" role="img" aria-label="Preview of the traced strokes"></canvas>
+                            <p id="vlmEmpty" class="sf-hint tracer-empty">The traced preview appears here.</p>
+                        </div>
+                        <div id="vlmProgress" class="hidden sf-notice" role="status">
+                            <span style="display:inline-flex;align-items:center;gap:8px"><svg class="sf-icon sf-icon--sm sf-spin" aria-hidden="true"><use href="#i-loader-2"/></svg><span id="vlmProgressText">Working...</span></span>
+                        </div>
+                        <p id="vlmStats" class="sf-hint" role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="sf-stack tracer-controls">
+                        <div>
+                            <label class="sf-label" for="vlmMode">Mode</label>
+                            <select id="vlmMode" class="sf-select">
+                                <option value="auto">Auto-detect</option>
+                                <option value="line">Line art (pen centerlines)</option>
+                                <option value="photo">Photo (edges)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="sf-switch-row"><label class="sf-label" for="vlmDetail">Detail</label><span class="sf-value" id="vlmDetailVal">50</span></div>
+                            <input type="range" id="vlmDetail" class="sf-range" min="0" max="100" value="50">
+                        </div>
+                        <div>
+                            <div class="sf-switch-row"><label class="sf-label" for="vlmSmooth">Stroke smoothing</label><span class="sf-value" id="vlmSmoothVal">50</span></div>
+                            <input type="range" id="vlmSmooth" class="sf-range" min="0" max="100" value="50">
+                        </div>
+                        <div>
+                            <div class="sf-switch-row"><label class="sf-label" for="vlmMinLen">Minimum stroke length</label><span class="sf-value" id="vlmMinLenVal">10</span></div>
+                            <input type="range" id="vlmMinLen" class="sf-range" min="2" max="60" value="10">
+                        </div>
+                        <label class="sf-switch-row" for="vlmInvert"><span>Invert (light ink on dark)</span><input type="checkbox" id="vlmInvert" class="sf-switch" role="switch"></label>
+                        <label class="sf-switch-row" for="vlmFill"><span>Hatch fill dark areas</span><input type="checkbox" id="vlmFill" class="sf-switch" role="switch"></label>
+                        <p class="sf-hint">Best on line art and handwriting, including uneven phone photos of paper. Photos use edge outlines; shading is simplified.</p>
+                    </div>
                 </div>
             </div>
             <div class="sf-modal-footer">
-                <button type="button" class="sf-btn" data-action="modal" data-arg="vlmModal">Close</button>
+                <button type="button" class="sf-btn" id="vlmCancel" data-action="modal" data-arg="vlmModal">Cancel</button>
+                <button type="button" class="sf-btn sf-btn--primary" id="vlmInsert" disabled>Insert into note</button>
             </div>
         </div>
     </div>

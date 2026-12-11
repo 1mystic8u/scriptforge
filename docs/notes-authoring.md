@@ -1,6 +1,6 @@
-# ScriptForge note authoring guide
+# Ruled note authoring guide
 
-This is the contract between an AI coding agent and the ScriptForge renderer.
+This is the contract between an AI coding agent and the Ruled renderer.
 Read it before calling `create_note`, `update_note` or `append_to_note`, then run
 `validate_note` on the result.
 
@@ -433,7 +433,7 @@ figures wrap text cleanly and pinned figures are automatically separated.
 - `fn=` accepts numbers, `x`, `pi`, `e`, `+ - * / % ^`, parentheses and the
   allowlisted functions `sin cos tan asin acos atan atan2 exp ln log sqrt cbrt
   abs sign floor ceil round pow min max hypot`.
-- `svg` is re-inked by ScriptForge; it is not pasted as a raster image.
+- `svg` is re-inked by Ruled; it is not pasted as a raster image.
 - `custom_image` only renders after an image has been uploaded in the studio.
 
 ---

@@ -9,7 +9,7 @@ export function showToast(message, tone = 'ok', ms = 2400) {
     try {
         const region = typeof document !== 'undefined' ? document.getElementById('toastRegion') : null;
         if (!region) {
-            (tone === 'error' ? console.warn : console.info)(`[ScriptForge] ${message}`);
+            (tone === 'error' ? console.warn : console.info)(`[Ruled] ${message}`);
             return null;
         }
         const toast = document.createElement('div');
@@ -35,7 +35,7 @@ export function showToast(message, tone = 'ok', ms = 2400) {
         setTimeout(dismiss, Math.max(600, ms));
         return toast;
     } catch (err) {
-        console.warn('[ScriptForge] toast failed:', err);
+        console.warn('[Ruled] toast failed:', err);
         return null;
     }
 }

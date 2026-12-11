@@ -231,7 +231,7 @@ function validateMathSegment(segment, errors, warnings) {
         if (!isParserCommand(cmd)) {
             errors.push({
                 line,
-                message: `Unsupported LaTeX command "\\${cmd}". The ScriptForge math renderer is a fixed allowlist, not full LaTeX.`,
+                message: `Unsupported LaTeX command "\\${cmd}". The Ruled math renderer is a fixed allowlist, not full LaTeX.`,
                 example: 'Supported examples: \\frac, \\sqrt, \\sum, \\int, \\overline, \\alpha, \\begin{bmatrix}, \\text{...}'
             });
         }

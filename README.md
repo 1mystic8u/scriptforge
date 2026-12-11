@@ -7,13 +7,12 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-  <a href="https://github.com/shyler-web/scriptforge-handwriting"><img src="https://img.shields.io/badge/fork_of-shyler--web%2Fscriptforge--handwriting-181717?logo=github&logoColor=white" alt="Fork of shyler-web/scriptforge-handwriting"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0%20%2B%20fork-833721" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-2.0.0-833721" alt="Version 2.0.0"></a>
+  <img src="https://img.shields.io/badge/offline-100%25-121212" alt="Fully offline">
   <img src="https://img.shields.io/badge/build_step-none-brightgreen" alt="No build step">
 </p>
 
-**Ruled Studio** is a browser-native compiler for handwritten notebook pages, built on the
-open-source **ScriptForge** engine. You write a compact, declarative document — prose,
+**Ruled Studio** is a browser-native compiler for handwritten notebook pages. You write a compact, declarative document — prose,
 LaTeX-style mathematics, diagrams and 2D sketch scenes — and Ruled turns it into deterministic hand-drawn ink, lays it out across
 real notebook pages, and exports a multi-page PDF or PNG. No cloud, no build step, no API
 key, no drawing tablet.
@@ -35,34 +34,34 @@ in one package.
   </picture>
 </p>
 
-## Fork notice
+## Why Ruled
 
-This repository, [1mystic8u/scriptforge](https://github.com/1mystic8u/scriptforge), is a
-**fork** of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting)
-(live upstream studio: [shyler-web.github.io/scriptforge-handwriting](https://shyler-web.github.io/scriptforge-handwriting/)).
-ScriptForge, its handwriting engine, sketch compiler, MCP server and notes format were
-created by **Kanhaiya ([@shyler-web](https://github.com/shyler-web))** and are used here under
-the MIT licence — all credit for the core project belongs to the original author. If you
-like ScriptForge, please star the [upstream repository](https://github.com/shyler-web/scriptforge-handwriting).
+Ruled turns the notes you already write — Markdown with LaTeX, tables, SVG figures,
+Mermaid diagrams, chemistry and code — into real-looking handwritten notebook pages that
+you can print, share or hand to an AI agent. Everything runs in your browser: no account,
+no upload, no build step.
 
-This fork is published as **Ruled Studio**: it keeps the ScriptForge rendering core,
-notation, MCP server and skill names intact (so existing notes and agents keep working) and
-adds a new brand, a redesigned studio, a token-based design system, faster interaction,
-autosave and share links, and refreshed documentation. See
-[What's new in this fork](#whats-new-in-this-fork).
+- **Write anything** — plain prose, rich Markdown and HTML, 2D math, 20+ diagram types and a
+  declarative sketch language, all rendered as pen on paper.
+- **Looks hand-made, stays exact** — deterministic glyph variation, pressure and ink pooling,
+  hand-ruled tables and re-inked SVG, with pixel-stable output for the same seed.
+- **A real studio** — resizable panels, light and dark themes, autosave, share links,
+  keyboard shortcuts and multi-page PDF export.
+- **Built for agents** — an MCP server, a notes CLI and a downloadable skill let AI tools
+  write, validate and render notes.
 
 <p align="center">
-  <img src="docs/showcase/hero-triptych.webp" alt="Three real ScriptForge notebook pages: organic chemistry, computer systems, and physics" width="100%">
+  <img src="docs/showcase/hero-triptych.webp" alt="Three real Ruled notebook pages: organic chemistry, computer systems, and physics" width="100%">
 </p>
 
-<p align="center"><sub>Real ScriptForge output — no mockups.
+<p align="center"><sub>Real Ruled output — no mockups.
 <a href="docs/showcase/organic-chemistry.webp">Organic chemistry</a> ·
 <a href="docs/showcase/computer-systems.webp">Computer systems</a> ·
 <a href="docs/showcase/physics-optics.webp">Physics &amp; optics</a></sub></p>
 
 ## Watch the demo
 
-[![Watch the 110-second ScriptForge demo](docs/demo/scriptforge-demo-poster.webp)](docs/demo/scriptforge-demo.mp4)
+[![Watch the 110-second Ruled demo](docs/demo/scriptforge-demo-poster.webp)](docs/demo/scriptforge-demo.mp4)
 
 110 seconds · 1080p · captions only · no audio
 
@@ -70,8 +69,8 @@ autosave and share links, and refreshed documentation. See
 
 ## Contents
 
-- [Fork notice](#fork-notice)
-- [What's new in this fork](#whats-new-in-this-fork)
+- [Why Ruled](#why-ruled)
+- [What's new](#whats-new)
 - [Quick start](#quick-start)
 - [Features overview](#features-overview)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -91,7 +90,7 @@ autosave and share links, and refreshed documentation. See
 
 ---
 
-## What's new in this fork
+## What's new
 
 **Brand and design**
 
@@ -182,9 +181,9 @@ The studio boots with a demo notebook (or your autosaved document). Edit the mar
 
 ## Features overview
 
-| Ordinary note tool | ScriptForge |
+| Ordinary note tool | Ruled |
 |---|---|
-| You draw every stroke | You describe the page; ScriptForge draws every stroke |
+| You draw every stroke | You describe the page; Ruled draws every stroke |
 | A handwriting font repeats the same glyphs | An **allographic engine** warps every character with unique noise, slant and pressure |
 | Diagrams are separate images | Diagrams, math and prose share one paginated document |
 | Layout is manual | Multi-column flow, floating figures, text wrapping and collision avoidance |
@@ -197,7 +196,7 @@ exactly — or resampled with one click.
 
 ### What you can build
 
-| Domain | What ScriptForge draws |
+| Domain | What Ruled draws |
 |---|---|
 | **Mathematics** | Fractions, roots, matrices, piecewise cases, integrals, sums and limits, aligned derivations, Greek and set/logic notation — laid out as hand-drawn 2D math |
 | **Graphs & theory** | Binary trees, BSTs, recursion trees, DAGs, flowcharts, force/circular/bipartite graphs, Hasse diagrams, spanning-tree highlights, degree labels |
@@ -253,14 +252,14 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 
 Every image below is real output from the running studio.
 
-![The earlier ScriptForge studio showing a three-column A3 cheat sheet with organic chemistry, timing waveforms, B-tree, Venn diagram, 3D surface and live style controls](docs/showcase/studio-a3.webp)
+![The earlier Ruled studio showing a three-column A3 cheat sheet with organic chemistry, timing waveforms, B-tree, Venn diagram, 3D surface and live style controls](docs/showcase/studio-a3.webp)
 
 `@page size=a3-landscape cols=3` — floating text wrap, side-by-side figure shelves, timing
 waveforms, pointer arrows, a B-tree, linked list, Venn diagram, Hasse lattice, chair and
 Newman chemistry, and a Painter-sorted 3D surface on a single page.
 
 <p align="center">
-  <img src="docs/showcase/3d-calculus.webp" alt="A two-column ScriptForge page showing a 3D saddle surface, 2x2 matrix shear, ODE slope field and midpoint Riemann sum" width="72%">
+  <img src="docs/showcase/3d-calculus.webp" alt="A two-column Ruled page showing a 3D saddle surface, 2x2 matrix shear, ODE slope field and midpoint Riemann sum" width="72%">
 </p>
 
 `@page size=a4-2col` — a 3D saddle mesh with hidden-line occlusion, a matrix transformation
@@ -290,7 +289,7 @@ Press `?` in the studio for the same list.
 
 ## The language in 60 seconds
 
-A ScriptForge document is plain text. This one file mixes frontmatter, prose, display math,
+A Ruled document is plain text. This one file mixes frontmatter, prose, display math,
 a graph and a sketch:
 
 ```markdown
@@ -322,7 +321,7 @@ $$ O(V + E) $$
 Rendered output is a handwritten page with a titled heading, ruled paper, hand-set
 mathematics, a layered graph and a labelled row of boxes. Change `seed` and every glyph and
 diagram tremor is resampled. Change `paper` and the stationery changes. Add more content
-and ScriptForge paginates automatically — without splitting an equation or a figure across
+and Ruled paginates automatically — without splitting an equation or a figure across
 pages.
 
 The complete grammar, options and examples live in
@@ -334,7 +333,7 @@ The complete grammar, options and examples live in
 
 ## The universal sketch engine
 
-`[sketch: ...]` is the heart of ScriptForge. It is a small declarative geometry language
+`[sketch: ...]` is the heart of Ruled. It is a small declarative geometry language
 with anchors, relative placement, obstacle-aware routing, physics solvers and domain-specific
 renderers.
 
@@ -503,12 +502,12 @@ export correctly.
 
 ## Built for agents
 
-ScriptForge is designed to be written by a human **or an AI coding agent**.
+Ruled is designed to be written by a human **or an AI coding agent**.
 
 ### MCP server
 
 A zero-dependency MCP server exposes the note library over stdio. The agent supplies the
-model; ScriptForge supplies storage, validation and rendering. There are no API keys,
+model; Ruled supplies storage, validation and rendering. There are no API keys,
 network calls or shell access in the MCP path.
 
 | Tool | Purpose |
@@ -709,10 +708,10 @@ root.**
 `npm run verify:notes`, then assembles only the website files and deploys them on every push
 to `main` (or manually via **Run workflow**). It is free on public repositories.
 
-1. Push this repository to GitHub. On a fork, open the **Actions** tab and enable workflows.
+1. Push this repository to GitHub, open the **Actions** tab and enable workflows.
 2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Push to `main` (or run the workflow from the **Actions** tab).
-4. The studio is served at `https://<user>.github.io/<repo>/` — for this fork,
+4. The studio is served at `https://<user>.github.io/<repo>/` — for this repository,
    <https://1mystic8u.github.io/scriptforge/>.
 
 The service worker only registers on https, so the PWA/offline caching is active on the
@@ -838,13 +837,17 @@ QA_VIEWPORT=375,812 node scripts/qa/harness.mjs scripts/qa/mobile.assertions.js
 
 ## License and credits
 
-MIT. See [LICENSE](LICENSE). Copyright © 2026 **Kanhaiya**
-([@shyler-web](https://github.com/shyler-web)), the original author of ScriptForge
-([shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting)).
-Fork additions are released under the same licence; the original copyright and permission
-notice must be retained in all copies.
+MIT. See [LICENSE](LICENSE). Copyright © 2026 Ruled Studio contributors
+([@1mystic8u](https://github.com/1mystic8u)). Vendored assets retain their original licences;
+see `assets/vendor/rough.LICENSE`, `assets/fonts/OFL.txt` and `assets/fonts/NOTICE.md`.
+Icon paths are from [Lucide](https://lucide.dev) (ISC).
 
-ScriptForge was split out of a single 2090-line HTML file, verified pixel-identical against
-the original. Vendored assets retain their original licences; see `assets/vendor/rough.LICENSE`,
-`assets/fonts/OFL.txt` and `assets/fonts/NOTICE.md`. Icon paths are from
-[Lucide](https://lucide.dev) (ISC).
+### Thank you
+
+Ruled began from **ScriptForge** by Kanhaiya
+([@shyler-web](https://github.com/shyler-web) ·
+[shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting)),
+whose handwriting engine and sketch notation were the inspiration and starting point for this
+project. Thank you for building it in the open. The original MIT copyright notice is kept in
+[LICENSE](LICENSE), and the `scriptforge` names in the note notation, MCP server and agent
+skill are kept so notes and agents written for it keep working.

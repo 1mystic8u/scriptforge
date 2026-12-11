@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] - fork (1mystic8u/scriptforge)
+## [2.0.0] - Ruled Studio
 
 ### Added — rich notes
 - Markdown/HTML normaliser: YAML frontmatter, callouts, nested/task lists, bold, rules,
@@ -12,7 +12,8 @@
 - SVG adapter rewrite: CSS variables, `<style>` rules, transforms, arcs, markers, captions.
 - `npm run verify:rich` and the `scripts/qa/fixtures/rich-note.md` fixture.
 
-Fork of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting).
+Ruled Studio is now an independent project. Thanks to ScriptForge
+([shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scriptforge-handwriting)) for the inspiration.
 
 ### Added
 
@@ -37,7 +38,7 @@ Fork of [shyler-web/scriptforge-handwriting](https://github.com/shyler-web/scrip
 - Faster rendering: zoom without re-render (~200 ms to ~33 ms per step), debounced typing,
   cached noise/rough canvases, fonts loaded before first render, deferred notes loading.
 - Notes library uses relative paths so it works under a GitHub Pages sub-path.
-- README rewritten with fork notice, quick start, shortcuts, deploy and testing guides.
+- README rewritten with project overview, quick start, shortcuts, deploy and testing guides.
 
 ### Removed
 

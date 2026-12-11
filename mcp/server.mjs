@@ -114,7 +114,7 @@ async function handleMessage(raw) {
             capabilities: { tools: { listChanged: false } },
             serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
             instructions:
-                'ScriptForge note compiler. Call get_authoring_guide before writing notes, then validate_note. ' +
+                'Ruled note compiler (ScriptForge notation). Call get_authoring_guide before writing notes, then validate_note. ' +
                 'Public notes are tracked; private notes live under notes/private and are git-ignored.'
         });
         return;

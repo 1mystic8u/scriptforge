@@ -377,7 +377,7 @@ export async function downloadSkill() {
         else document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 3000);
     } catch (err) {
-        console.error('[ScriptForge] skill download failed:', err);
+        console.error('[Ruled] skill download failed:', err);
         showToast('Could not download the skill file. Make sure the studio server is running.', 'error', 4000);
     }
 }
