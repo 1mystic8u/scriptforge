@@ -338,6 +338,11 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   border-radius: var(--radius) var(--radius) 0 0; flex: none;
 }
 .sf-panel-head-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.sf-head-end { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.sf-panel-toggle[hidden] { display: none; }
+/* aria-expanded drives state here, not the "pressed" look the ghost button gives it. */
+.sf-btn--ghost.sf-panel-toggle[aria-expanded] { background: transparent; border-color: transparent; color: var(--text-2); }
+.sf-btn--ghost.sf-panel-toggle[aria-expanded]:hover { background: var(--surface-3); color: var(--text-1); }
 .sf-panel-head-main { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; min-width: 0; }
 .sf-panel-title { font-size: 26px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; color: var(--text-1); }
 .sf-panel-body { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); flex: 1; min-height: 0; }
@@ -563,6 +568,9 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   [data-tip][data-tip-align]:hover::after, [data-tip][data-tip-align]:focus-visible::after { transform: none; }
   [data-tip]:not(.sf-swatch):not(.sf-switch):hover::before, [data-tip]:not(.sf-swatch):not(.sf-switch):focus-visible::before { transform: translate(-50%, 0) rotate(45deg); }
 }
+/* Tooltip parked after a modal hands focus back: hidden until the pointer leaves or focus moves on. */
+[data-tip].sf-tip-off:not(:focus-visible):not(.is-active) { background: transparent; }
+[data-tip].sf-tip-off::after, [data-tip].sf-tip-off::before { opacity: 0 !important; visibility: hidden !important; transition: none; }
 /* Never show a hover tip while the control's own menu is open or it is pressed. */
 [data-tip][aria-expanded="true"]::after, [data-tip][aria-expanded="true"]::before,
 [data-tip]:active::after, [data-tip]:active::before { opacity: 0 !important; visibility: hidden !important; }

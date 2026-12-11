@@ -56,7 +56,28 @@ function onClose(modal) {
     const active = document.activeElement;
     const focusLost = !active || active === document.body || modal.contains(active);
     if (back && focusLost && document.contains(back) && isVisible(back)) {
-        back.focus({ preventScroll: true });
+        restoreFocus(back);
+    }
+}
+
+/** Hand focus back without leaving the trigger's tooltip stuck open. */
+function restoreFocus(el) {
+    if (el.hasAttribute('data-tip')) {
+        el.classList.add('sf-tip-off');
+        const clear = () => {
+            el.classList.remove('sf-tip-off');
+            el.removeEventListener('pointerleave', clear);
+            el.removeEventListener('blur', clear);
+            el.removeEventListener('keydown', clear);
+        };
+        el.addEventListener('pointerleave', clear);
+        el.addEventListener('blur', clear);
+        el.addEventListener('keydown', clear);
+    }
+    try {
+        el.focus({ preventScroll: true, focusVisible: false });
+    } catch {
+        el.focus({ preventScroll: true });
     }
 }
 

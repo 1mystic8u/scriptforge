@@ -11,12 +11,15 @@
  *   drag past min   collapse that panel; click the handle to restore it
  *   double-click    reset to the default widths
  *   arrow keys      resize by 16px (Shift: 64px); Enter toggles collapse
+ *   toggle buttons  [data-panel-toggle] in the panel headers; Ctrl/Cmd+Alt+[ / ] too
  * Widths and collapsed state persist in localStorage.
  */
 
-const KEY = 'scriptforge:panels';
+const KEY = 'scriptforge:panels:v2';
 const DESKTOP = '(min-width: 1024px)';
-const MIN = { editor: 260, controls: 260 };
+const MIN = { editor: 280, controls: 260 };
+// Default side widths: the canvas gets everything else.
+const DEFAULT = { editor: 330, controls: 290 };
 const MIN_CANVAS = 360;
 const COLLAPSE_SLOP = 80; // drag this far below the minimum to collapse
 const STEP = 16;
@@ -30,11 +33,7 @@ let main = null;
 let splitters = [];
 
 function defaults() {
-    const total = main ? main.clientWidth : window.innerWidth;
-    return {
-        editor: Math.round(Math.max(MIN.editor, total * 0.31)),
-        controls: Math.round(Math.max(MIN.controls, total * 0.24)),
-    };
+    return { editor: DEFAULT.editor, controls: DEFAULT.controls };
 }
 
 function load() {
@@ -78,6 +77,12 @@ function apply() {
         main.style.setProperty(`--col-${side}`, `${w}px`);
         const panel = document.getElementById(side === 'editor' ? 'panelEditor' : 'panelControls');
         if (panel) panel.classList.toggle('is-collapsed', s.collapsed);
+    }
+    for (const btn of document.querySelectorAll('[data-panel-toggle]')) {
+        const collapsed = state[btn.dataset.panelToggle].collapsed;
+        const expander = btn.dataset.panelToggleKind === 'open';
+        btn.hidden = expander ? !collapsed : collapsed;
+        btn.setAttribute('aria-expanded', String(!collapsed));
     }
     for (const el of splitters) {
         const s = state[el.dataset.side];
@@ -234,9 +239,32 @@ export function resetPanels() {
     if (main && main.classList.contains('has-splitters')) reset();
 }
 
+function toggle(side, focusAfter) {
+    if (!main || !main.classList.contains('has-splitters')) return;
+    setCollapsed(side, !state[side].collapsed);
+    if (!focusAfter) return;
+    // Keep keyboard focus on a visible counterpart of the button that was used.
+    const next = document.querySelector(`[data-panel-toggle="${side}"]:not([hidden])`);
+    if (next) next.focus({ preventScroll: true });
+}
+
+function bindToggles() {
+    for (const btn of document.querySelectorAll('[data-panel-toggle]')) {
+        btn.addEventListener('click', () => toggle(btn.dataset.panelToggle, btn.matches(':focus-visible')));
+    }
+    document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey) || !e.altKey || e.shiftKey) return;
+        const side = e.code === 'BracketLeft' ? 'editor' : e.code === 'BracketRight' ? 'controls' : '';
+        if (!side || !main || !main.classList.contains('has-splitters')) return;
+        e.preventDefault();
+        toggle(side, false);
+    });
+}
+
 export function initPanels() {
     main = document.querySelector('.sf-main');
     if (!main || !window.matchMedia) return;
+    bindToggles();
     const mq = window.matchMedia(DESKTOP);
     const sync = () => (mq.matches ? mount() : unmount());
     sync();

@@ -62,6 +62,12 @@
   <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-panel-left-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 9-3 3 3 3"/></symbol>
+  <symbol id="i-panel-left-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+  <symbol id="i-panel-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-panel-right-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></symbol>
+  <symbol id="i-panel-right-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></symbol>
   <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></symbol>
   <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
   <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
@@ -170,7 +176,7 @@
         <!-- EDITOR PANEL -->
         <section id="panelEditor" class="sf-panel is-blue mobile-hidden" aria-label="Markup editor">
             <div class="sf-panel-header">
-                <div class="sf-panel-head-top"><span class="sf-eyebrow">01 · Write</span><span class="sf-marker sf-marker--circle" aria-hidden="true"></span></div>
+                <div class="sf-panel-head-top"><span class="sf-eyebrow">01 · Write</span><span class="sf-head-end"><span class="sf-marker sf-marker--circle" aria-hidden="true"></span><button type="button" class="sf-btn sf-btn--ghost sf-btn--sm sf-btn--icon sf-panel-toggle sf-panel-toggle--close" data-panel-toggle="editor" data-panel-toggle-kind="close" aria-label="Collapse markup panel" aria-expanded="true" aria-controls="panelEditor" data-tip="Collapse markup panel (Ctrl/⌘+Alt+[)" data-tip-align="end"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-panel-left-close"/></svg></button></span></div>
                 <div class="sf-panel-head-main"><h2 class="sf-panel-title">Markup</h2></div>
             </div>
 
@@ -225,7 +231,7 @@
         <!-- CANVAS PANEL -->
         <section id="panelPreview" class="sf-panel" aria-label="Notebook pages">
             <div class="sf-panel-header sf-canvas-bar">
-                <div class="sf-panel-head-top"><span class="sf-eyebrow">02 · Preview</span><span class="sf-marker sf-marker--diamond" aria-hidden="true"></span></div>
+                <div class="sf-panel-head-top"><span class="sf-head-end"><button type="button" class="sf-btn sf-btn--ghost sf-btn--sm sf-btn--icon sf-panel-toggle sf-panel-toggle--open" data-panel-toggle="editor" data-panel-toggle-kind="open" aria-label="Expand markup panel" aria-expanded="false" aria-controls="panelEditor" data-tip="Expand markup panel (Ctrl/⌘+Alt+[)" data-tip-align="start" hidden><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-panel-left-open"/></svg></button><span class="sf-eyebrow">02 · Preview</span><span class="sf-marker sf-marker--diamond" aria-hidden="true"></span></span><button type="button" class="sf-btn sf-btn--ghost sf-btn--sm sf-btn--icon sf-panel-toggle sf-panel-toggle--open" data-panel-toggle="controls" data-panel-toggle-kind="open" aria-label="Expand style panel" aria-expanded="false" aria-controls="panelControls" data-tip="Expand style panel (Ctrl/⌘+Alt+])" data-tip-align="end" hidden><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-panel-right-open"/></svg></button></div>
                 <div class="sf-panel-head-main">
                 <h2 class="sf-panel-title">Canvas</h2>
                 <div class="sf-toolrow" style="gap:var(--sp-2);flex-wrap:wrap;justify-content:flex-end">
@@ -260,7 +266,7 @@
         <!-- STYLE PANEL -->
         <section id="panelControls" class="sf-panel is-lav mobile-hidden" aria-label="Style controls">
             <div class="sf-panel-header">
-                <div class="sf-panel-head-top"><span class="sf-eyebrow">03 · Tune</span><span class="sf-marker sf-marker--triangle" aria-hidden="true"></span></div>
+                <div class="sf-panel-head-top"><span class="sf-head-end"><button type="button" class="sf-btn sf-btn--ghost sf-btn--sm sf-btn--icon sf-panel-toggle sf-panel-toggle--close" data-panel-toggle="controls" data-panel-toggle-kind="close" aria-label="Collapse style panel" aria-expanded="true" aria-controls="panelControls" data-tip="Collapse style panel (Ctrl/⌘+Alt+])" data-tip-align="start"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-panel-right-close"/></svg></button><span class="sf-eyebrow">03 · Tune</span></span><span class="sf-marker sf-marker--triangle" aria-hidden="true"></span></div>
                 <div class="sf-panel-head-main">
                 <h2 class="sf-panel-title">Style</h2>
                 <button type="button" class="sf-btn sf-btn--sm sf-btn--ghost" data-action="resetAll" data-tip="Reset every style control" data-tip-align="end"><svg class="sf-icon sf-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Reset all</span></button>
@@ -444,6 +450,8 @@
                     <div><dt>Zoom out</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">−</kbd></dd></div>
                     <div><dt>Reset zoom</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">0</kbd></dd></div>
                     <div><dt>Light / dark theme</dt><dd><kbd class="sf-kbd">Shift</kbd><kbd class="sf-kbd">T</kbd></dd></div>
+                    <div><dt>Toggle markup panel</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">Alt</kbd><kbd class="sf-kbd">[</kbd></dd></div>
+                    <div><dt>Toggle style panel</dt><dd><kbd class="sf-kbd">Ctrl/⌘</kbd><kbd class="sf-kbd">Alt</kbd><kbd class="sf-kbd">]</kbd></dd></div>
                     <div><dt>Show shortcuts</dt><dd><kbd class="sf-kbd">?</kbd></dd></div>
                     <div><dt>Close dialog / menu</dt><dd><kbd class="sf-kbd">Esc</kbd></dd></div>
                 </dl>
