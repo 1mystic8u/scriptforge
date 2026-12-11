@@ -1,9 +1,9 @@
 /**
- * ScriptForge curated style presets.
+ * Ruled curated style presets.
  * A preset is only a starting point: every slider remains editable afterwards.
  */
 
-export const DEFAULT_STYLE_PRESET = 'classic_blue';
+export const DEFAULT_STYLE_PRESET = 'clean_print';
 
 export const STYLE_PRESETS = {
     classic_blue: {
@@ -123,20 +123,20 @@ export const STYLE_PRESETS = {
 
     clean_print: {
         label: 'Clean Print',
-        description: 'Minimal, highly legible print on unruled paper — the calmest option for long reading notes.',
+        description: 'Neat, highly legible print on clean paper with stroke physics near zero. The default look.',
         font: 'Patrick Hand',
         ink: 'pilot_black',
         paper: 'blank_a4',
         values: {
-            glyphWarp: 0.20,
-            baselineDrift: 0.15,
-            pressureVar: 0.30,
+            glyphWarp: 0.05,
+            baselineDrift: 0.03,
+            pressureVar: 0.08,
             slantAngle: 0,
-            diagRoughness: 0.25,
-            diagBowing: 0.30,
-            camShadow: 0.05,
-            paperGrain: 0.15,
-            pageTilt: 0.05
+            diagRoughness: 0.05,
+            diagBowing: 0.05,
+            camShadow: 0,
+            paperGrain: 0.02,
+            pageTilt: 0
         },
         checks: {
             enableLigatures: false,

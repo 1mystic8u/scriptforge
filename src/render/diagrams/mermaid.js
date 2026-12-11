@@ -853,8 +853,15 @@ function layoutGraph(M, dirIn, fsScale, base) {
     }
     for (const e of loops) {
         const it = itemOf.get(e.a);
-        grow(it.x + it.node.w / 2, it.y - 14, it.x + it.node.w / 2 + 28 + (e.label ? e.lw || textWidth(e.label, edgeFs) : 0), it.y + 14);
         if (e.label && e.lw === undefined) e.lw = textWidth(e.label, edgeFs);
+        if (horizontal) {
+            // Left-to-right: the loop sits on top of the node, clear of the outgoing edge label.
+            const top = it.y - it.node.h / 2;
+            const lw = e.label ? e.lw : 0;
+            grow(it.x - Math.max(14, lw / 2), top - 26 - (e.label ? lh : 0), it.x + Math.max(14, lw / 2), top);
+        } else {
+            grow(it.x + it.node.w / 2, it.y - 14, it.x + it.node.w / 2 + 28 + (e.label ? e.lw : 0), it.y + 14);
+        }
     }
     if (!Number.isFinite(x0)) { x0 = 0; y0 = 0; x1 = 10; y1 = 10; }
     const pad = 4;
@@ -865,7 +872,7 @@ function layoutGraph(M, dirIn, fsScale, base) {
     for (const gr of groups) { gr.x0 += sx; gr.x1 += sx; gr.y0 += sy; gr.y1 += sy; }
     for (const r of routes) { r.pts.forEach(shift); if (r.label) shift(r.label); }
     return {
-        fs, lh, edgeFs, dir, nodes, itemOf, groups, routes, loops,
+        fs, lh, edgeFs, dir, horizontal, nodes, itemOf, groups, routes, loops,
         width: x1 - x0 + 2 * pad, height: y1 - y0 + 2 * pad
     };
 }
@@ -1029,6 +1036,14 @@ function drawGraph(ctx, rc, L, ox, oy, c, ink, roughOpts, opts) {
 
     for (const e of L.loops) {
         const it = L.itemOf.get(e.a);
+        if (L.horizontal) {
+            const tx = ox + it.x;
+            const ty = oy + it.y - it.node.h / 2;
+            rCurve(rc, ctx, [[tx - 8, ty], [tx - 12, ty - 22], [tx + 12, ty - 22], [tx + 8, ty]], { ...so, seed: c.count++ });
+            drawMarker(ctx, rc, e.m2, tx + 8, ty, Math.atan2(22, -4), so, c, ink);
+            if (e.label) drawText(ctx, rc, e.label, tx - e.lw / 2, ty - 28, L.edgeFs, c, oSec);
+            continue;
+        }
         const nx = ox + it.x + it.node.w / 2;
         const ny = oy + it.y;
         const lp = [[nx, ny - 8], [nx + 22, ny - 12], [nx + 22, ny + 12], [nx, ny + 8]];

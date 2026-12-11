@@ -5,7 +5,7 @@
  * task lists, code fences and [DIAGRAM: ...] sketches.
  */
 
-export const DEFAULT_PRESET = 'sci_orgchem';
+export const DEFAULT_PRESET = 'sci_molbio';
 
 export const PRESET_GROUPS = [
     { id: 'sci', label: 'Scientific notes', items: [
@@ -202,7 +202,7 @@ color: green
 \`\`\`mermaid
 flowchart LR
   D[(DNA)] -->|transcription| R[mRNA]
-  R -->|splicing, cap, tail| M[Mature mRNA]
+  R -->|processing| M[Mature mRNA]
   M -->|translation| P([Protein])
   D -->|replication| D
 \`\`\`

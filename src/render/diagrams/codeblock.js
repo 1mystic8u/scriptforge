@@ -86,7 +86,7 @@ export function charAdv(ch) {
 export function plainWidth(str, fs) {
     const s = String(str ?? '');
     let w = 0;
-    for (const ch of s) w += (ch === ' ' ? SPACE_W : charAdv(ch) * 1.04) * fs;
+    for (const ch of s) w += (ch === " " ? SPACE_W : charAdv(ch) * 1.12) * fs;
     return w;
 }
 
@@ -119,8 +119,9 @@ export function drawText(ctx, rc, str, x, baseY, fs, counter, opts) {
                 if (/^\s+$/.test(p)) {
                     cx += SPACE_W * fs * p.length;
                 } else {
-                    drawHandwrittenWord(ctx, p, cx, baseY, fs, c, opts);
-                    cx += plainWidth(p, fs);
+                    // Advance by the drawn width when the hand runs wider than the estimate.
+                    const drawn = drawHandwrittenWord(ctx, p, cx, baseY, fs, c, opts);
+                    cx += Math.max(plainWidth(p, fs), Number.isFinite(drawn) ? drawn : 0);
                 }
             }
         }

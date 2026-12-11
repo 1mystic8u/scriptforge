@@ -1,4 +1,4 @@
-// ScriptForge style-preset QA — starting looks, manual overrides and reset.
+// Ruled style-preset QA — starting looks, manual overrides and reset.
 // Run with: node scripts/qa/harness.mjs scripts/qa/style-presets.assertions.js
 const results = {};
 const R = (name, pass, detail) => { results[name] = { pass: !!pass, detail }; };
@@ -14,12 +14,13 @@ try {
   const buttons = [...document.querySelectorAll('[data-action="stylePreset"]')];
   R('presets.buttons', buttons.length === 6, buttons.map(b => b.dataset.arg).join(','));
 
-  R('presets.default.active', active('classic_blue'), preset('classic_blue')?.dataset.active);
-  R('presets.default.font', val('fontArchetype') === 'Caveat', val('fontArchetype'));
-  R('presets.default.paper', val('paperStyle') === 'ruled_margin', val('paperStyle'));
-  R('presets.default.ink', inkActive('ballpoint_blue'), val('fontArchetype'));
-  R('presets.default.slider', val('glyphWarp') === '0.65' && label('glyphWarp') === '0.65', label('glyphWarp'));
-  R('presets.default.slant', label('slantAngle') === '-4°', label('slantAngle'));
+  R('presets.default.active', active('clean_print'), preset('clean_print')?.dataset.active);
+  R('presets.default.font', val('fontArchetype') === 'Patrick Hand', val('fontArchetype'));
+  R('presets.default.paper', val('paperStyle') === 'blank_a4', val('paperStyle'));
+  R('presets.default.ink', inkActive('pilot_black'), val('fontArchetype'));
+  R('presets.default.slider', val('glyphWarp') === '0.05' && label('glyphWarp') === '0.05', label('glyphWarp'));
+  R('presets.default.slant', label('slantAngle') === '0°', label('slantAngle'));
+  R('presets.default.collapsed', [...document.querySelectorAll('details.sf-accordion[data-section]')].every(d => !d.open));
 
   preset('engineering_grid').click();
   await sleep(150);
@@ -38,10 +39,10 @@ try {
 
   document.querySelector('[data-action="stylePresetReset"]').click();
   await sleep(150);
-  R('presets.reset.active', active('classic_blue'));
-  R('presets.reset.font', val('fontArchetype') === 'Caveat');
-  R('presets.reset.paper', val('paperStyle') === 'ruled_margin');
-  R('presets.reset.slider', val('glyphWarp') === '0.65' && label('glyphWarp') === '0.65', label('glyphWarp'));
+  R('presets.reset.active', active('clean_print'));
+  R('presets.reset.font', val('fontArchetype') === 'Patrick Hand');
+  R('presets.reset.paper', val('paperStyle') === 'blank_a4');
+  R('presets.reset.slider', val('glyphWarp') === '0.05' && label('glyphWarp') === '0.05', label('glyphWarp'));
 
   const canvas = document.getElementById('notebookCanvas');
   const stats = document.getElementById('charStats').textContent;

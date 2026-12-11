@@ -66,6 +66,10 @@ try {
   R('w3.paginate.noClippedContent', clipped.length === 0, JSON.stringify(clipped));
 
   // ---------- per-page determinism seed: paper grain must differ per page ----------
+  // The default Clean Print look has blank paper and almost no grain; check on Classic Blue.
+  const presetBtn = (k) => document.querySelector(`[data-action="stylePreset"][data-arg="${k}"]`);
+  const presetBefore = document.querySelector('[data-action="stylePreset"][data-active="true"]')?.dataset.arg;
+  if (presetBtn('classic_blue')) { presetBtn('classic_blue').click(); await sleep(150); await import('/src/render/page.js').then(m => m.renderFullPage()); await sleep(250); }
   const grainSignature = visible.map(cv => {
     const ctx = cv.getContext('2d');
     // Header strip above the first ruled line and left of the page number.
@@ -76,6 +80,7 @@ try {
   });
   R('w3.pages.varyPerPage', new Set(grainSignature).size === grainSignature.length,
     JSON.stringify(grainSignature));
+  if (presetBefore && presetBtn(presetBefore)) { presetBtn(presetBefore).click(); await sleep(150); }
 
   // ---------- explicit page break ----------
   doc.value = 'Page one content.\n---PAGE---\nPage two content.';

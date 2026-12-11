@@ -50,7 +50,7 @@ function snapshot() {
     const acc = {};
     for (const d of accordions()) acc[d.dataset.section] = d.open;
     return {
-        v: 1,
+        v: 2,
         text: document.getElementById('docInput')?.value ?? '',
         controls,
         ink: state.inkKey,
@@ -100,7 +100,7 @@ function readSaved() {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
         const data = JSON.parse(raw);
-        return data && typeof data === 'object' && data.v === 1 ? data : null;
+        return data && typeof data === 'object' && (data.v === 1 || data.v === 2) ? data : null;
     } catch {
         return null;
     }
@@ -108,6 +108,9 @@ function readSaved() {
 
 /** Applies a saved snapshot to the DOM/state. Returns true if text was restored. */
 function applySaved(data) {
+    // v1 snapshots predate the Clean Print default and collapsed style panel:
+    // keep the user's text, seed and zoom, but start them on the new look.
+    if (data.v !== 2) data = { v: 2, text: data.text, seed: data.seed, zoom: data.zoom };
     applyStylePreset(typeof data.stylePreset === 'string' ? data.stylePreset : DEFAULT_STYLE_PRESET);
     const controls = data.controls && typeof data.controls === 'object' ? data.controls : {};
     for (const [id, value] of Object.entries(controls)) {
