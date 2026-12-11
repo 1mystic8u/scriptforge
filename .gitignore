@@ -34,11 +34,6 @@ scripts/gen-stress-suite.mjs
 scripts/verify-stress.mjs
 scripts/repro-audit.mjs
 
-# Local reference copy of the original monolithic engine. It is already
-# preserved byte-identical in git history at 3e8f0db, so committing it again
-# would only duplicate 111 KB.
-scriptforge_handwriting_2d_layout_engine.html
-
 # Scratch staging area used while applying the Wave 3 drop-in. The applied
 # result lives in src/ and index.html.
 .wave3_stage/
@@ -49,7 +44,6 @@ scriptforge_handwriting_2d_layout_engine.html
 *.ipynb
 *.zip
 *.smd
-scriptforge_1000_line_atlas.txt
 universal_*.md
 repo_cleanup_and_deploy.md
 POSTING_STRATEGY.md

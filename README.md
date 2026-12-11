@@ -51,19 +51,13 @@ no upload, no build step.
   write, validate and render notes.
 
 <p align="center">
-  <img src="docs/showcase/hero-triptych.webp" alt="Three real Ruled notebook pages: organic chemistry, computer systems, and physics" width="100%">
+  <!-- SHOT:hero-triptych -->
 </p>
 
 <p align="center"><sub>Real Ruled output — no mockups.
-<a href="docs/showcase/organic-chemistry.webp">Organic chemistry</a> ·
-<a href="docs/showcase/computer-systems.webp">Computer systems</a> ·
-<a href="docs/showcase/physics-optics.webp">Physics &amp; optics</a></sub></p>
-
-## Watch the demo
-
-[![Watch the 110-second Ruled demo](docs/demo/scriptforge-demo-poster.webp)](docs/demo/scriptforge-demo.mp4)
-
-110 seconds · 1080p · captions only · no audio
+<!-- SHOT:organic-chemistry -->Organic chemistry ·
+<!-- SHOT:computer-systems -->Computer systems ·
+<!-- SHOT:physics-optics -->Physics &amp; optics</sub></p>
 
 ---
 
@@ -227,7 +221,7 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
   vignette in collapsible sections.
 - **Inspect** — highlights glyph bounding boxes and per-character warp seeds, slant deltas
   and scale matrices to prove no two glyphs are clones.
-- **Image tracer (Alpha)** — upload a diagram; Zhang–Suen thinning and RDP simplification
+- **Image tracer** — upload a diagram; Zhang–Suen thinning and RDP simplification
   turn it into single-pass pen strokes, fully offline (Import menu).
 - **Notes library** — load public notes or local private notes written through MCP/CLI.
 - **Export** — true multi-page PDF 1.4 built in the browser (one JPEG XObject per page),
@@ -254,14 +248,14 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 
 Every image below is real output from the running studio.
 
-![The earlier Ruled studio showing a three-column A3 cheat sheet with organic chemistry, timing waveforms, B-tree, Venn diagram, 3D surface and live style controls](docs/showcase/studio-a3.webp)
+<!-- SHOT:studio-a3 -->
 
 `@page size=a3-landscape cols=3` — floating text wrap, side-by-side figure shelves, timing
 waveforms, pointer arrows, a B-tree, linked list, Venn diagram, Hasse lattice, chair and
 Newman chemistry, and a Painter-sorted 3D surface on a single page.
 
 <p align="center">
-  <img src="docs/showcase/3d-calculus.webp" alt="A two-column Ruled page showing a 3D saddle surface, 2x2 matrix shear, ODE slope field and midpoint Riemann sum" width="72%">
+  <!-- SHOT:3d-calculus -->
 </p>
 
 `@page size=a4-2col` — a 3D saddle mesh with hidden-line occlusion, a matrix transformation
