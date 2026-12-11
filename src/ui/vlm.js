@@ -208,7 +208,8 @@ function initTracerUi() {
         const hidden = modal.classList.contains('hidden');
         if (hidden !== wasHidden) {
             wasHidden = hidden;
-            if (hidden) resetModal(); else setTimeout(() => $('vlmImageInput')?.focus(), 30);
+            // Focus on open is handled by src/ui/modalFocus.js (first visible control).
+            if (hidden) resetModal();
         }
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
     updateStats();

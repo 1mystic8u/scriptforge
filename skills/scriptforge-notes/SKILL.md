@@ -137,7 +137,8 @@ render as they are. A normaliser turns them into the line grammar before layout:
 | `\ce{2H2 + O2 -> 2H2O}`, `\pu{…}` (mhchem) | Chemical equations with labelled arrows |
 | `<div class="fig"><svg>…</svg><p class="fig-cap">…</p></div>` or a bare `<svg>` | SVG figure re-inked by hand, CSS `var(--blue)` etc. mapped to pens and highlighters, caption below |
 | `<details><summary>…</summary> … </details>` | Summary as a bold line, body shown expanded |
-| ` ```mermaid ` fence | Hand-drawn flowchart / graph, sequence, state, class or pie diagram |
+| ` ```mermaid ` fence | Hand-drawn flowchart / graph, sequence, state, class, pie, gantt, journey, timeline, ER, mindmap or gitGraph diagram |
+| `<img src alt>` or `![alt](src "title")` on its own line | Image drawn as a taped photo with a handwritten caption |
 | ` ```yaml `, ` ```python `, any other fence | Boxed code block with a language tag and light syntax hints |
 | ` ```math ` / ` ```latex ` fence | Display math |
 

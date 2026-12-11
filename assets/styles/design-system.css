@@ -387,10 +387,10 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .sf-chip-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
 /* swatch: ink colour is content; active = accent ring */
-.sf-swatch-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-1); }
+.sf-swatch-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--sp-1); }
 .sf-swatch {
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: var(--sp-2) 2px;
-  border-radius: var(--radius); color: var(--text-3); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.2; text-align: center;
+  border-radius: var(--radius); color: var(--text-3); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; min-width: 0;
   border: 1px solid transparent; transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
 .sf-swatch::before {
@@ -752,10 +752,17 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
     grid-template-columns: var(--col-editor, 30%) var(--splitter-w) minmax(360px, 1fr) var(--splitter-w) var(--col-controls, 24%);
     column-gap: 0;
   }
+  /* Explicit tracks so hiding a collapsed panel never shifts its neighbours. */
   .sf-main.has-splitters > #panelEditor,
   .sf-main.has-splitters > #panelPreview,
-  .sf-main.has-splitters > #panelControls { grid-column: auto; min-width: 0; }
-  .sf-main.has-splitters > .is-collapsed { display: none; }
+  .sf-main.has-splitters > #panelControls { grid-row: 1; min-width: 0; }
+  .sf-main.has-splitters > #panelEditor { grid-column: 1; }
+  .sf-main.has-splitters > .sf-splitter[data-side="editor"] { grid-row: 1; grid-column: 2; }
+  .sf-main.has-splitters > #panelPreview { grid-column: 3; }
+  .sf-main.has-splitters > .sf-splitter[data-side="controls"] { grid-row: 1; grid-column: 4; }
+  .sf-main.has-splitters > #panelControls { grid-column: 5; }
+  /* Only the panel hides; its splitter stays as the restore handle. */
+  .sf-main.has-splitters > .sf-panel.is-collapsed { display: none; }
 }
 :root { --splitter-w: 12px; }
 .sf-splitter {

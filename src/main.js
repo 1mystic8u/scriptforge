@@ -8,6 +8,7 @@ import { PRESETS } from './data/presets.js';
 import { initEvents } from './ui/events.js';
 import { initTheme } from './ui/theme.js';
 import { initPanels } from './ui/panels.js';
+import { initModalFocus } from './ui/modalFocus.js';
 import { applyStylePreset, loadPreset, enableRendering, scheduleRender } from './ui/controls.js';
 import { initNotes } from './ui/notes.js';
 import { captureDefaults, restoreSaved, armAutosave } from './ui/persist.js';
@@ -43,6 +44,7 @@ async function bootScriptForge() {
     captureDefaults();
     initTheme();
     initPanels();
+    initModalFocus();
     initEvents();
 
     const docInput = document.getElementById('docInput');

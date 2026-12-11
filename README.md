@@ -128,7 +128,9 @@ diagrams included. See [Rich Markdown, HTML and diagrams](#rich-markdown-html-an
 - GFM tables with inline math, re-ruled by hand.
 - Inline `<svg>` figures (`<div class="fig">` + `.fig-cap` captions) with CSS colour
   variables mapped to pens and highlighters.
-- ` ```mermaid ` flowcharts, sequence, state, class and pie diagrams, laid out offline.
+- ` ```mermaid ` flowcharts, sequence, state, class, pie, gantt, journey, timeline, ER,
+  mindmap and gitGraph diagrams, laid out offline.
+- `<img>` and Markdown images as taped photos; accented letters (x̂, é, v⃗) drawn by hand.
 - Extended TeX — matrices, `cases`, `aligned`, `\boxed`, `\dfrac`, `\Big(`, `\lVert`,
   long arrows, `\( \)` / `\[ \]` — and mhchem chemistry with `\ce{…}`.
 - Boxed code blocks for YAML, Python and any other fenced language.
@@ -828,9 +830,9 @@ QA_VIEWPORT=375,812 node scripts/qa/harness.mjs scripts/qa/mobile.assertions.js
   reduced to edge outlines, so shading and fine texture are simplified; very small or dense
   text and crossing strokes may come out approximate. Traces are capped at about 2,200 points.
 - The zero-clone inspector currently visualises the slant delta only.
-- Rich notes: Mermaid gantt, ER, journey, timeline, mindmap and gitGraph diagrams fall back to a
-  boxed code block; HTML `<img>` tags show a placeholder; SVG animations, clip paths and
-  patterns are ignored; combining accents in prose (x̂) are written beside the letter.
+- Rich notes: Mermaid diagrams cover flowchart, sequence, state, class, pie, gantt, journey,
+  timeline, ER, mindmap and gitGraph; other Mermaid kinds fall back to a boxed code block.
+  SVG animations, clip paths and patterns are ignored.
 - The browser reader is read-only. Agents write notes through MCP or the CLI; the studio
   loads them and can export the rendered result.
 
