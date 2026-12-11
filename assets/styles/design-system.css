@@ -526,23 +526,47 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 @keyframes sf-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes sf-toast-out { to { opacity: 0; transform: translateY(6px); } }
 
-/* tooltip (CSS only, delayed) */
+/* tooltip (CSS only, delayed)
+   A small caret points at the trigger; a paper-coloured halo keeps the label legible
+   where it crosses the header rule or panel borders. Width is clamped to the viewport. */
 [data-tip] { position: relative; }
+[data-tip]::after,
+[data-tip]:not(.sf-swatch):not(.sf-switch)::before {
+  position: absolute; z-index: var(--z-tip); pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2);
+}
 [data-tip]::after {
-  content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; z-index: var(--z-tip);
-  transform: translate(-50%, -2px); padding: 6px 10px; max-width: 240px; width: max-content;
-  font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; white-space: normal; text-align: left;
+  content: attr(data-tip); top: calc(100% + 9px); left: 50%;
+  transform: translate(-50%, -3px); padding: 5px 9px;
+  width: max-content; max-width: min(240px, calc(100vw - 24px));
+  font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 500; line-height: 1.35; letter-spacing: 0.01em;
+  text-transform: none; white-space: normal; text-align: left;
   color: var(--bg); background: var(--fg); border-radius: var(--radius);
-  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+  box-shadow: 0 0 0 3px var(--bg);
 }
-[data-tip][data-tip-pos="top"]::after { top: auto; bottom: calc(100% + 8px); transform: translate(-50%, 2px); }
-[data-tip][data-tip-align="end"]::after { left: auto; right: 0; transform: translate(0, -2px); }
-[data-tip][data-tip-align="start"]::after { left: 0; transform: translate(0, -2px); }
+[data-tip]:not(.sf-swatch):not(.sf-switch)::before {
+  content: ''; top: calc(100% + 4px); left: 50%; width: 10px; height: 10px;
+  background: var(--fg); border-radius: 2px;
+  transform: translate(-50%, -3px) rotate(45deg);
+}
+[data-tip][data-tip-pos="top"]::after { top: auto; bottom: calc(100% + 9px); transform: translate(-50%, 3px); }
+[data-tip][data-tip-pos="top"]:not(.sf-swatch):not(.sf-switch)::before { top: auto; bottom: calc(100% + 4px); transform: translate(-50%, 3px) rotate(45deg); }
+[data-tip][data-tip-align="end"]::after { left: auto; right: -2px; transform: translate(0, -3px); }
+[data-tip][data-tip-align="start"]::after { left: -2px; transform: translate(0, -3px); }
 @media (hover: hover) {
-  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 450ms; }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after,
+  [data-tip]:not(.sf-swatch):not(.sf-switch):hover::before, [data-tip]:not(.sf-swatch):not(.sf-switch):focus-visible::before {
+    opacity: 1; visibility: visible; transition-delay: 450ms;
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { transform: translate(-50%, 0); }
   [data-tip][data-tip-align]:hover::after, [data-tip][data-tip-align]:focus-visible::after { transform: none; }
+  [data-tip]:not(.sf-swatch):not(.sf-switch):hover::before, [data-tip]:not(.sf-swatch):not(.sf-switch):focus-visible::before { transform: translate(-50%, 0) rotate(45deg); }
 }
-.sf-menu.is-open [data-tip]::after { display: none; }
+/* Never show a hover tip while the control's own menu is open or it is pressed. */
+[data-tip][aria-expanded="true"]::after, [data-tip][aria-expanded="true"]::before,
+[data-tip]:active::after, [data-tip]:active::before { opacity: 0 !important; visibility: hidden !important; }
+.sf-menu.is-open [data-tip]::after, .sf-menu.is-open [data-tip]::before { display: none; }
 
 /* menu */
 .sf-menu { position: relative; display: inline-flex; flex: none; }
@@ -603,6 +627,20 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .sf-modal-subtitle { margin-top: 2px; font-size: var(--fs-sm); color: var(--text-2); }
 .sf-modal-body { padding: var(--sp-6); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-4); min-height: 0; }
 .sf-modal-footer { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6); border-top: 1px dashed var(--border-dashed); flex: none; }
+/* Compact single-row top bar (expanded canvas): eyebrow, title and count sit inline. */
+.sf-modal-header--bar { align-items: center; padding: 8px var(--sp-5); min-height: 48px; }
+.sf-modal-header--bar .sf-modal-head { flex-direction: row; align-items: center; gap: 10px; }
+.sf-modal-header--bar .sf-modal-title { font-size: var(--fs-md); line-height: var(--lh-md); letter-spacing: -0.01em; white-space: nowrap; }
+.sf-modal-header--bar .sf-modal-subtitle { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
+.sf-modal-header--bar .sf-modal-subtitle::before { content: '·'; margin-right: 8px; color: var(--text-3); }
+.sf-modal-header--bar .sf-toolrow { gap: 8px; flex-wrap: nowrap; }
+.sf-modal-header--bar .sf-eyebrow { height: 22px; padding: 0 8px; }
+@media (max-width: 600px) {
+  .sf-modal-header--bar { padding: 6px var(--sp-3); gap: var(--sp-2); }
+  .sf-modal-header--bar .sf-modal-head { gap: 6px; min-width: 0; }
+  .sf-modal-header--bar .sf-modal-title { font-size: var(--fs-base); }
+  .sf-modal-header--bar .sf-kbd { display: none; }
+}
 .sf-modal--full { padding: 0; background: var(--bg); align-items: stretch; z-index: var(--z-modal-top); }
 .sf-modal--full > .sf-modal-card { width: 100%; max-height: none; height: 100%; border: 0; border-radius: 0; background: var(--surface-0); animation: sf-fade-in var(--dur-2) var(--ease-out) both; }
 @keyframes sf-fade-in { from { opacity: 0; } to { opacity: 1; } }

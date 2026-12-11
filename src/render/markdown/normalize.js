@@ -257,7 +257,25 @@ function findClose(html, name, start) {
 function imgLine(tag) {
     const src = getAttr(tag, 'src');
     const alt = getAttr(tag, 'alt');
-    return `[DIAGRAM: image | src=${enc(src)} | alt=${enc(alt)}]`;
+    let extra = '';
+    for (const k of ['width', 'height', 'title']) {
+        const v = getAttr(tag, k).trim();
+        if (!v) continue;
+        if (k === 'title') extra += ` | title=${enc(v)}`;
+        else if (/^\d+(\.\d+)?(px)?$/i.test(v)) extra += ` | ${k}=${parseFloat(v)}`;
+    }
+    return `[DIAGRAM: image | src=${enc(src)} | alt=${enc(alt)}${extra}]`;
+}
+
+const MD_IMG_RE = /^\s*!\[([^\]]*)\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*\)\s*$/;
+
+function mdImageLine(line) {
+    const m = line.match(MD_IMG_RE);
+    if (!m) return null;
+    let src = m[2];
+    if (src[0] === '<') src = src.slice(1, -1);
+    const title = m[3] ?? m[4] ?? '';
+    return `[DIAGRAM: image | src=${enc(decodeEntities(src))} | alt=${enc(decodeEntities(m[1]))}${title ? ` | title=${enc(decodeEntities(title))}` : ''}]`;
 }
 
 function htmlToLines(html) {
@@ -559,6 +577,15 @@ function normalizeBlock(lines) {
             out.push(fenceToLine(lang, dedent(body, indent).join('\n').replace(/\s+$/, '')));
             i = j < lines.length ? j + 1 : j;
             lastItem = -1; blankSeen = false;
+            continue;
+        }
+
+        // Markdown image on its own line
+        const mdImg = mdImageLine(line);
+        if (mdImg) {
+            out.push(mdImg);
+            i++;
+            lastItem = -1; stack = []; blankSeen = false;
             continue;
         }
 

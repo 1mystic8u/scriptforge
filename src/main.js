@@ -8,7 +8,7 @@ import { PRESETS } from './data/presets.js';
 import { initEvents } from './ui/events.js';
 import { initTheme } from './ui/theme.js';
 import { initPanels } from './ui/panels.js';
-import { applyStylePreset, loadPreset, enableRendering } from './ui/controls.js';
+import { applyStylePreset, loadPreset, enableRendering, scheduleRender } from './ui/controls.js';
 import { initNotes } from './ui/notes.js';
 import { captureDefaults, restoreSaved, armAutosave } from './ui/persist.js';
 import { readSharedDoc, clearShareHash } from './ui/share.js';
@@ -76,6 +76,7 @@ async function bootScriptForge() {
     // First render once the canvas fonts for the selected archetype (and Inter) are ready.
     const family = document.getElementById('fontArchetype')?.value || 'Caveat';
     await loadArchetypeFonts(family);
+    window.addEventListener('scriptforge:image-loaded', () => scheduleRender());
     enableRendering();
     armAutosave();
     if (restoredMessage) showToast(restoredMessage, 'info');

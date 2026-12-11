@@ -504,6 +504,9 @@ function drawProceduralMathSymbol(ctx, ch, x, y, fontSize, charIndex, ink, press
  * Adds structural allograph flourishes (variant crossbars on `t`, `f`, `7`, `z`,
  * displaced tittles on `i`, `j`, and ink-pooling beads at stroke terminals).
  */
+// Set while a base letter carries a top mark: the hand-drawn tittle is skipped for that glyph.
+let suppressTittle = false;
+
 function drawAllographStructuralFlourishes(ctx, ch, x, y, charW, fontSize, variantId, ink, pressure, poolIntensity, warpAmt, h1, h2) {
     if (warpAmt <= 0.08 && poolIntensity <= 0.05) return;
 
@@ -531,7 +534,7 @@ function drawAllographStructuralFlourishes(ctx, ch, x, y, charW, fontSize, varia
             ctx.moveTo(x + charW * 0.22, barY);
             ctx.lineTo(x + charW * 0.78, barY - 1.2);
             ctx.stroke();
-        } else if ((ch === 'i' || ch === 'j') && (variantId === 1 || variantId === 3)) {
+        } else if ((ch === 'i' || ch === 'j') && !suppressTittle && (variantId === 1 || variantId === 3)) {
             // Micro-flicked tittle dot offset in direction of writing velocity
             const dotX = x + charW * 0.55 + (h1 - 0.35) * 3.8 * warpAmt;
             const dotY = y - fontSize * (0.64 + (h2 - 0.5) * 0.08);
@@ -704,6 +707,251 @@ export function drawAllographicChar(ctx, ch, x, y, fontSize, charIndex, opts = {
     return (charW * scaleX) + kernJitter;
 }
 
+// ---------------------------------------------------------------------------
+// Grapheme clusters & combining marks
+// ---------------------------------------------------------------------------
+
+function isCombiningCode(cp) {
+    return (cp >= 0x0300 && cp <= 0x036F) ||
+        (cp >= 0x1AB0 && cp <= 0x1AFF) ||
+        (cp >= 0x1DC0 && cp <= 0x1DFF) ||
+        (cp >= 0x20D0 && cp <= 0x20FF) ||
+        (cp >= 0xFE20 && cp <= 0xFE2F);
+}
+
+let graphemeSegmenter;
+function getSegmenter() {
+    if (graphemeSegmenter === undefined) {
+        graphemeSegmenter = null;
+        try {
+            if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+                graphemeSegmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+            }
+        } catch (err) {
+            graphemeSegmenter = null;
+        }
+    }
+    return graphemeSegmenter;
+}
+
+function splitGraphemes(str) {
+    const seg = getSegmenter();
+    if (seg) {
+        try {
+            const out = [];
+            for (const part of seg.segment(str)) out.push(part.segment);
+            return out;
+        } catch (err) { /* fall through to manual split */ }
+    }
+    const out = [];
+    for (const c of str) {
+        const cp = c.codePointAt(0);
+        if (out.length && isCombiningCode(cp)) out[out.length - 1] += c;
+        else out.push(c);
+    }
+    return out;
+}
+
+/**
+ * Splits a word into drawable clusters `{ text, base, marks[] }`. Precomposed ASCII-based letters
+ * (é, ñ, Ü ...) are decomposed so their accents are drawn by hand like decomposed input.
+ */
+function buildClusters(str) {
+    const clusters = [];
+    for (const g of splitGraphemes(str)) {
+        const cps = Array.from(g);
+        let nfd = g;
+        if (g.length > 1 || g.charCodeAt(0) > 127) {
+            try { nfd = g.normalize('NFD'); } catch (err) { nfd = g; }
+        }
+        const nfdCps = Array.from(nfd);
+        const firstAscii = nfdCps[0].codePointAt(0) < 128 && /[A-Za-z]/.test(nfdCps[0]);
+        const use = firstAscii && nfdCps.length > 1 ? nfdCps : cps;
+        let allMarks = use.length > 1;
+        for (let k = 1; allMarks && k < use.length; k++) {
+            if (!isCombiningCode(use[k].codePointAt(0))) allMarks = false;
+        }
+        if (allMarks) clusters.push({ text: g, base: use[0], marks: use.slice(1) });
+        else clusters.push({ text: g, base: g, marks: [] });
+    }
+    return clusters;
+}
+
+const BELOW_MARKS = new Set([
+    0x0316, 0x0317, 0x0318, 0x0319, 0x031C, 0x031D, 0x031E, 0x031F, 0x0320, 0x0323, 0x0324, 0x0325,
+    0x0326, 0x0327, 0x0328, 0x0329, 0x032A, 0x032B, 0x032C, 0x032D, 0x032E, 0x032F, 0x0330, 0x0331,
+    0x0332, 0x0333, 0x0339, 0x033A, 0x033B, 0x033C, 0x0347, 0x0348, 0x0349, 0x034D, 0x034E, 0x0353
+]);
+
+function baseTopHeight(base) {
+    if (/^[A-Z0-9]$/.test(base) || /^[bdfhkl]$/.test(base) || /^[Α-ΩΒβδθλζξφψ]$/.test(base)) return 0.68;
+    if (base === 't') return 0.56;
+    if (base.length === 1 && base !== base.toLowerCase() && base.toLowerCase() !== base.toUpperCase()) return 0.68;
+    return 0.42;
+}
+
+function baseBottomDepth(base) {
+    return /^[gjpqyQρημξζφψβγ]$/.test(base) ? 0.30 : 0.04;
+}
+
+/**
+ * Draws one combining mark by hand above/below the base glyph box. Marks are zero-width.
+ * `level` stacks multiple marks on the same side. Never throws.
+ */
+function drawCombiningMark(ctx, mark, base, x, adv, baseY, fontSize, seedIdx, level, opts, noise, ink, handSeed) {
+    const cp = mark.codePointAt(0);
+    const below = BELOW_MARKS.has(cp);
+    const fs = fontSize;
+    const h1 = noise.hash(seedIdx * 23.9 + cp * 0.37 + handSeed);
+    const h2 = noise.hash(seedIdx * 61.3 + cp * 0.71 + handSeed);
+    const warpAmt = opts.glyphWarp ?? 0.65;
+    const { pressure } = computeStrokeVelocityProfile(base, seedIdx, 0.5, opts, ink, noise);
+    const tall = baseTopHeight(base);
+    const slantShift = tall > 0.5 ? fs * 0.07 : fs * 0.06;
+    const cx = x + Math.max(adv, fs * 0.2) * 0.5 + slantShift + (h1 - 0.5) * 1.6 * warpAmt;
+    const jy = (h2 - 0.5) * 1.6 * warpAmt;
+    const hw = fs * 0.12;
+    const lw = Math.max(1.15, fs * 0.056 * (ink.widthScale || 1.0) * Math.sqrt(pressure));
+    // Vertical centre of the mark: clear of the glyph box, stacked by level
+    const my = below
+        ? baseY + fs * (baseBottomDepth(base) + 0.12 + level * 0.17) + jy
+        : baseY - fs * (tall + (tall > 0.5 ? 0.14 : 0.19) + level * 0.19) + jy;
+    const dir = below ? 1 : -1;     // direction pointing away from the base
+    const dot = Math.max(1.2, fs * 0.05 * (ink.widthScale || 1.0));
+
+    ctx.save();
+    try {
+        ctx.strokeStyle = ink.color;
+        ctx.fillStyle = ink.color;
+        ctx.globalAlpha = Math.min(1, (ink.alpha || 0.94) * pressure);
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const tilt = (h1 - 0.5) * fs * 0.03;
+        const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+        const dotAt = (px, py) => { ctx.beginPath(); ctx.arc(px, py, dot, 0, Math.PI * 2); ctx.fill(); };
+        switch (cp) {
+            case 0x0302: case 0x032D: { // circumflex / hat
+                const k = below ? 1 : -1;
+                ctx.beginPath();
+                ctx.moveTo(cx - hw, my - k * fs * 0.06);
+                ctx.lineTo(cx + tilt, my + k * fs * 0.06);
+                ctx.lineTo(cx + hw, my - k * fs * 0.06 + tilt);
+                ctx.stroke();
+                break;
+            }
+            case 0x030C: case 0x032C: { // caron / v
+                const k = below ? -1 : 1;
+                ctx.beginPath();
+                ctx.moveTo(cx - hw, my - k * fs * 0.06);
+                ctx.lineTo(cx + tilt, my + k * fs * 0.06);
+                ctx.lineTo(cx + hw, my - k * fs * 0.06 + tilt);
+                ctx.stroke();
+                break;
+            }
+            case 0x0303: case 0x0330: case 0x034A: { // tilde
+                ctx.beginPath();
+                ctx.moveTo(cx - hw * 1.15, my + fs * 0.02);
+                ctx.bezierCurveTo(cx - hw * 0.6, my - fs * 0.1, cx - hw * 0.2, my - fs * 0.07, cx, my);
+                ctx.bezierCurveTo(cx + hw * 0.3, my + fs * 0.07, cx + hw * 0.7, my + fs * 0.1, cx + hw * 1.15, my - fs * 0.03);
+                ctx.stroke();
+                break;
+            }
+            case 0x0304: case 0x0331: case 0x0305: case 0x0332: case 0x203E: {
+                const w = (cp === 0x0305 || cp === 0x0332) ? hw * 1.7 : hw * 1.25;
+                ctx.beginPath();
+                ctx.moveTo(cx - w, my + (h2 - 0.5) * 1.2);
+                ctx.quadraticCurveTo(cx, my - dir * fs * 0.015, cx + w, my + tilt);
+                ctx.stroke();
+                break;
+            }
+            case 0x0307: case 0x0323: case 0x0358:
+                dotAt(cx, my);
+                break;
+            case 0x0308: case 0x0324:
+                dotAt(cx - hw * 0.55, my);
+                dotAt(cx + hw * 0.55, my + tilt * 0.5);
+                break;
+            case 0x20DB: // triple dot above
+                dotAt(cx - hw * 0.8, my);
+                dotAt(cx, my);
+                dotAt(cx + hw * 0.8, my);
+                break;
+            case 0x0301: // acute
+                line(cx - hw * 0.35, my + fs * 0.07, cx + hw * 0.65, my - fs * 0.07 + tilt);
+                break;
+            case 0x0300: // grave
+                line(cx + hw * 0.35, my + fs * 0.07, cx - hw * 0.65, my - fs * 0.07 + tilt);
+                break;
+            case 0x030B: // double acute
+                line(cx - hw * 0.85, my + fs * 0.07, cx - hw * 0.05, my - fs * 0.07);
+                line(cx + hw * 0.05, my + fs * 0.07, cx + hw * 0.85, my - fs * 0.07 + tilt);
+                break;
+            case 0x0306: case 0x032E: { // breve
+                const k = below ? -1 : 1;
+                ctx.beginPath();
+                ctx.moveTo(cx - hw, my - k * fs * 0.05);
+                ctx.quadraticCurveTo(cx, my + k * fs * 0.12, cx + hw, my - k * fs * 0.05 + tilt);
+                ctx.stroke();
+                break;
+            }
+            case 0x030A: case 0x0325: // ring
+                ctx.beginPath();
+                ctx.arc(cx, my, hw * 0.55, 0, Math.PI * 2);
+                ctx.stroke();
+                break;
+            case 0x0327: { // cedilla: little hook under the base
+                ctx.beginPath();
+                ctx.moveTo(cx - hw * 0.1, my - fs * 0.1);
+                ctx.bezierCurveTo(cx + hw * 0.5, my - fs * 0.05, cx + hw * 0.7, my + fs * 0.04, cx + hw * 0.1, my + fs * 0.09);
+                ctx.bezierCurveTo(cx - hw * 0.1, my + fs * 0.11, cx - hw * 0.4, my + fs * 0.08, cx - hw * 0.5, my + fs * 0.05);
+                ctx.stroke();
+                break;
+            }
+            case 0x0328: { // ogonek
+                ctx.beginPath();
+                ctx.moveTo(cx + hw * 0.3, my - fs * 0.08);
+                ctx.bezierCurveTo(cx - hw * 0.1, my, cx - hw * 0.1, my + fs * 0.07, cx + hw * 0.5, my + fs * 0.08);
+                ctx.stroke();
+                break;
+            }
+            case 0x20D7: case 0x20D6: case 0x20E1: case 0x20D1: case 0x20D0: { // vector arrows
+                const w = Math.max(adv * 0.5, fs * 0.17) + hw * 0.45;
+                const right = cp === 0x20D7 || cp === 0x20D1;
+                const both = cp === 0x20E1;
+                const x1 = cx - w, x2 = cx + w;
+                ctx.beginPath();
+                ctx.moveTo(x1, my + (h2 - 0.5) * 1.2);
+                ctx.quadraticCurveTo(cx, my - fs * 0.015, x2, my + tilt);
+                ctx.stroke();
+                const hs = fs * 0.075;
+                ctx.beginPath();
+                if (right || both) {
+                    ctx.moveTo(x2 - hs * 1.3, my - hs + tilt);
+                    ctx.lineTo(x2, my + tilt);
+                    if (cp !== 0x20D1) ctx.lineTo(x2 - hs * 1.3, my + hs + tilt);
+                }
+                if (!right || both) {
+                    ctx.moveTo(x1 + hs * 1.3, my - hs);
+                    ctx.lineTo(x1, my);
+                    if (cp !== 0x20D0) ctx.lineTo(x1 + hs * 1.3, my + hs);
+                }
+                ctx.stroke();
+                break;
+            }
+            default: { // generic fallback: draw the mark's own glyph, small and centred
+                ctx.font = `${Math.round(fs * 0.5)}px "${opts.fontFamily || 'Caveat'}", cursive`;
+                ctx.textAlign = 'center';
+                ctx.fillText(mark, cx, my + fs * 0.08);
+                break;
+            }
+        }
+    } catch (err) {
+        /* never throw out of the renderer */
+    }
+    ctx.restore();
+}
+
 /**
  * Renders a complete word with natural inter-character cursive ligature splines,
  * word-arc velocity modulation, and optional multi-pass pen scratch-outs (`~~mistake~~`).
@@ -724,28 +972,58 @@ export function drawHandwrittenWord(ctx, word, startX, startY, fontSize, charCou
     const exitLigatureChars = 'acehiklmnorstuvwxz';
     const crossBarJoinChars = 'tf';
 
-    for (let i = 0; i < str.length; i++) {
-        const ch = str[i];
+    const clusters = buildClusters(str);
+    const nClusters = clusters.length;
+
+    for (let i = 0; i < nClusters; i++) {
+        const cluster = clusters[i];
+        const ch = cluster.base;
+        const hasTopMark = cluster.marks.some((m) => !BELOW_MARKS.has(m.codePointAt(0)));
         const cIdx = counter.count++;
-        const wordPosRatio = str.length > 1 ? i / (str.length - 1) : 0.5;
+        const wordPosRatio = nClusters > 1 ? i / (nClusters - 1) : 0.5;
         const charDriftY = noise.noise1D(cIdx * 0.18) * 3.5 * baselineDrift;
         const prevX = curX;
 
-        const adv = drawAllographicChar(
-            ctx,
-            ch,
-            curX,
-            startY + charDriftY,
-            fontSize,
-            cIdx,
-            opts,
-            wordPosRatio
-        );
+        // i/j lose their tittle when a mark sits on top (dotless forms)
+        let drawCh = ch;
+        if (hasTopMark && ch === 'i') drawCh = '\u0131';
+        else if (hasTopMark && ch === 'j') drawCh = '\u0237';
+        suppressTittle = hasTopMark;
+        let adv;
+        try {
+            adv = drawAllographicChar(
+                ctx,
+                drawCh,
+                curX,
+                startY + charDriftY,
+                fontSize,
+                cIdx,
+                opts,
+                wordPosRatio
+            );
+        } finally {
+            suppressTittle = false;
+        }
+
+        // Combining marks: zero-width, drawn by hand over/under the base glyph box
+        if (cluster.marks.length) {
+            let up = 0;
+            let down = 0;
+            for (let m = 0; m < cluster.marks.length; m++) {
+                const mk = cluster.marks[m];
+                const isBelow = BELOW_MARKS.has(mk.codePointAt(0));
+                drawCombiningMark(
+                    ctx, mk, ch, prevX, adv, startY + charDriftY, fontSize,
+                    cIdx, isBelow ? down++ : up++, opts, noise, ink, handSeed
+                );
+            }
+        }
 
         // Synthetic Cursive Entry/Exit Ligature Spline between adjacent lowercase characters
-        if (enableLigatures && i < str.length - 1) {
-            const nextCh = str[i + 1];
-            const canConnect = exitLigatureChars.includes(ch.toLowerCase()) && /[a-z]/.test(nextCh);
+        if (enableLigatures && i < nClusters - 1) {
+            const nextCh = clusters[i + 1].base;
+            const hasMarks = cluster.marks.length > 0;
+            const canConnect = !hasMarks && exitLigatureChars.includes(ch.toLowerCase()) && /[a-z]/.test(nextCh);
             if (canConnect) {
                 const ligProb = noise.hash(cIdx * 41.2 + handSeed);
                 const threshold = 1.0 - (arch.cursiveBias || 0.65);

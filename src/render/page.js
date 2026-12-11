@@ -27,6 +27,7 @@ import { estimateSvgHeight } from './diagrams/svgAdapter.js';
 import { estimateMermaidHeight } from './diagrams/mermaid.js';
 import { estimateMdTableHeight } from './diagrams/mdtable.js';
 import { estimateCodeBlockHeight } from './diagrams/codeblock.js';
+import { estimateImageHeight } from './diagrams/customImage.js';
 
 const CALLOUT_LABELS = {
     NOTE: 'Note', TIP: 'Tip', IMPORTANT: 'Important', WARNING: 'Warning', CAUTION: 'Caution',
@@ -183,6 +184,7 @@ function estimateDiagramHeight(specStr, lineSpacing = 34, fontFamily = 'Caveat',
         if (diagType === 'mermaid') return estimateMermaidHeight(params, boxedW, opts) + 12;
         if (diagType === 'mdtable') return estimateMdTableHeight(params, boxedW, opts) + 12;
         if (diagType === 'code') return estimateCodeBlockHeight(params, boxedW, opts) + 12;
+        if ((diagType === 'image' || diagType === 'custom_image') && params.src) return estimateImageHeight(params, w) + 12;
         if (diagType === 'svg' && !params.height) return estimateSvgHeight(params, w) + 12;
     } catch (err) {
         console.warn('[Ruled] diagram height estimate failed', err);
@@ -645,10 +647,11 @@ export function renderFullPage() {
         let lineRight = textSlot.x2;
 
         const normalizedLine = prepareInlineMarkup(line)
-            .replace(/~~([^~]+)~~/g, (_, inner) => `~~${inner.trim().replace(/\s+/g, '\u00A0')}~~`)
-            .replace(/([(\[{])(\$[^$]+\$)/g, '$1 $2')
-            .replace(/(\$[^$]+\$)([)\]},.;:!])/g, '$1 $2');
-        const tokenRegex = /(~~[^~]+~~|\$[^$]+\$|\S+)/g;
+            .replace(/~~([^~]+)~~/g, (_, inner) => `~~${inner.trim().replace(/\s+/g, '\u00A0')}~~`);
+        // Inline math keeps its attached punctuation (`($x$).`) in one token so a lone
+        // bracket or full stop never wraps onto the next line by itself.
+        const tokenRegex = /(~~[^~]+~~|[(\[{"'\u201C\u2018]*\$[^$]+\$[)\]},.;:!?"'\u201D\u2019]*|\S+)/g;
+        const MATH_TOKEN = /^([(\[{"'\u201C\u2018]*)\$([^$]+)\$([)\]},.;:!?"'\u201D\u2019]*)$/;
         const tokens = normalizedLine.match(tokenRegex) || [];
 
         let curX = lineLeft + 10 + blockIndent + (noise.hash(curLineIdx * 31.7 + opts.handSeed) - 0.3) * 8 * opts.baselineDrift;
@@ -688,12 +691,14 @@ export function renderFullPage() {
             const tok = tokens[t];
             const lineSlopeY = ((curX - lineLeft) / Math.max(1, lineRight - lineLeft)) * 4.2 * (noise.hash(curLineIdx * 11.3 + curPageIdx) - 0.42) * opts.baselineDrift;
 
-            if (tok.startsWith('$') && tok.endsWith('$') && tok.length > 2) {
-                const inlineLatex = tok.slice(1, -1);
+            const mathTok = tok.match(MATH_TOKEN);
+            if (mathTok) {
+                const [, leadPunct, inlineLatex, trailPunct] = mathTok;
                 const ast = parseLatexToAST(inlineLatex);
                 const m = measureMathAST(ast, lineFontSize * 0.92, lineSpacing);
+                const punctW = (leadPunct.length + trailPunct.length) * lineFontSize * 0.3;
 
-                if (curX + m.width > lineRight && curX > lineLeft + 30) {
+                if (curX + m.width + punctW > lineRight && curX > lineLeft + 30) {
                     curLineIdx++;
                     ensureVerticalSpace(m.height);
                     const ns = getTextSlot();
@@ -707,6 +712,9 @@ export function renderFullPage() {
                     curLineIdx += m.linesAbove;
                 }
 
+                if (leadPunct) {
+                    curX += drawHandwrittenWord(surface.ctx, leadPunct, curX, getBaselineY(curLineIdx) + lineSlopeY, lineFontSize, charCounterRef, opts) + lineFontSize * 0.06;
+                }
                 curX = renderMathAST(
                     surface.ctx,
                     surface.rc,
@@ -717,6 +725,10 @@ export function renderFullPage() {
                     charCounterRef,
                     opts
                 );
+                if (trailPunct) {
+                    curX += lineFontSize * 0.04;
+                    curX += drawHandwrittenWord(surface.ctx, trailPunct, curX, getBaselineY(curLineIdx) + lineSlopeY, lineFontSize, charCounterRef, opts);
+                }
                 curX += lineFontSize * 0.32;
             } else {
                 const isBold = tok.includes(BOLD_OPEN) || tok.includes(BOLD_CLOSE);

@@ -15,6 +15,10 @@ import {
     renderCodeBlock, estimateCodeBlockHeight, decodeParam, counterOf, baseFont,
     textWidth, drawText, drawRoundedBox, withInk, strokeOpts, scaled, mathMetrics, splitMath
 } from './codeblock.js';
+import { planMermaidChart } from './mermaidCharts.js';
+
+// Extra diagram kinds live in their own modules; each returns null for kinds it does not own.
+const EXTRA_PLANNERS = [planMermaidChart];
 
 const MAX_NODES = 160;
 
@@ -1382,6 +1386,11 @@ function fallbackParams(params) {
 }
 
 function plan(params, width, opts) {
+    const src = decodeParam(params && params.src);
+    for (const planner of EXTRA_PLANNERS) {
+        const extra = planner(src, width, opts);
+        if (extra && Number.isFinite(extra.height)) return { extra, height: extra.height };
+    }
     const M = buildModel(params);
     if (!M) return null;
     const base = baseFont(opts);
@@ -1411,6 +1420,14 @@ export function renderMermaid(ctx, rc, params, x, y, width, counter, opts, ink, 
     }
     if (!p || !Number.isFinite(p.height)) {
         return renderCodeBlock(ctx, rc, fallbackParams(params), x, y, width, counter, opts, ink, roughOpts);
+    }
+    if (p.extra) {
+        try {
+            p.extra.draw(ctx, rc, x, y, counter, opts || {}, ink || {}, roughOpts || {});
+        } catch (err) {
+            console.warn('[mermaid] extra diagram failed', err && err.message);
+        }
+        return p.height;
     }
     try {
         const c = counterOf(counter);

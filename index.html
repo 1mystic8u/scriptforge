@@ -474,15 +474,15 @@
     <!-- Expanded Canvas Viewer -->
     <div id="canvasExpandModal" class="sf-modal sf-modal--full hidden" role="dialog" aria-modal="true" aria-labelledby="expandTitle">
         <div class="sf-modal-card">
-            <div class="sf-modal-header" style="align-items:center">
+            <div class="sf-modal-header sf-modal-header--bar">
                 <div class="sf-modal-head">
-                    <span class="sf-eyebrow">Full view</span>
+                    <span class="sf-eyebrow sf-hide-sm">Full view</span>
                     <h2 class="sf-modal-title" id="expandTitle">Expanded canvas</h2>
                     <div id="expandedPageCount" class="sf-modal-subtitle">1 page</div>
                 </div>
                 <div class="sf-toolrow">
-                    <button type="button" class="sf-btn sf-btn--primary" data-action="exportPdf"><svg class="sf-icon" aria-hidden="true"><use href="#i-file-down"/></svg><span>PDF</span></button>
-                    <button type="button" class="sf-btn" data-action="closeExpandCanvas"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg><span>Close</span><kbd class="sf-kbd">Esc</kbd></button>
+                    <button type="button" class="sf-btn sf-btn--sm sf-btn--primary" data-action="exportPdf"><svg class="sf-icon" aria-hidden="true"><use href="#i-file-down"/></svg><span>PDF</span></button>
+                    <button type="button" class="sf-btn sf-btn--sm" data-action="closeExpandCanvas"><svg class="sf-icon" aria-hidden="true"><use href="#i-x"/></svg><span>Close</span><kbd class="sf-kbd">Esc</kbd></button>
                 </div>
             </div>
             <div id="expandedCanvasStack" class="expanded-canvas-stack"></div>
