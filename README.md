@@ -51,13 +51,10 @@ no upload, no build step.
   write, validate and render notes.
 
 <p align="center">
-  <!-- SHOT:hero-triptych -->
+  <img src="docs/showcase/hero.webp" alt="Three Ruled pages: an organic chemistry decision flowchart, a thermodynamics lecture with a Carnot PV diagram, and a rough project plan with a Mermaid gantt chart" width="100%">
 </p>
 
-<p align="center"><sub>Real Ruled output — no mockups.
-<!-- SHOT:organic-chemistry -->Organic chemistry ·
-<!-- SHOT:computer-systems -->Computer systems ·
-<!-- SHOT:physics-optics -->Physics &amp; optics</sub></p>
+<p align="center"><sub>Real Ruled output, no mockups. Scientific notes · College notes · Rough notes</sub></p>
 
 ---
 
@@ -213,8 +210,15 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 - **Live compile** — edit the document and pages re-render immediately (debounced).
 - **Insert palette** — 44 searchable presets across Math, Diagrams, Layouts, CS & Systems,
   Chemistry, Discrete, Physics, 3D & Calculus, Page and Text.
-- **Templates menu** — five complete examples: Spatial Cheat Sheet, Organic Chemistry,
-  CS Systems, Physics & Optics, 3D & Calculus.
+- **Templates menu**: 13 ready-made notes in three groups, each one a tour of the rich-note
+  features (Mermaid, SVG figures, TeX math, mhchem chemistry, tables, callouts, code):
+  - *Scientific notes*: Organic Reaction Mechanisms, Quantum Particle in a Box, Molecular
+    Biology, Neural Network Math.
+  - *College notes*: Linear Algebra, Data Structures & Algorithms, Macroeconomics,
+    Engineering Thermodynamics, Statistics.
+  - *Rough notes*: Brainstorm Scratchpad, Exam Cram Sheet, Lab Notebook, Project Planning.
+- **Collapsible panels**: the canvas takes the most width by default; collapse the editor or
+  style panel with its panel button (`Ctrl/⌘` + `Alt` + `[` / `]`).
 - **Expanded canvas** — click any page or **Expand** for a full-screen stack of every page.
 - **Style presets** — Classic Blue, Engineering Grid, Pencil Draft, Cornell Focus, Red Pen
   and Clean Print, with full control over ink, paper, hand font, tilt, grain, shadow and
@@ -236,6 +240,8 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 | <img src="docs/showcase/ui/ui-insert-palette.webp" alt="Insert palette with category filter chips and block cards"> | <img src="docs/showcase/ui/ui-export-menu.webp" alt="Export split button menu open"> |
 | **Keyboard shortcuts** (`?`) | **Living style guide** (`docs/design-system.html`) |
 | <img src="docs/showcase/ui/ui-shortcuts.webp" alt="Keyboard shortcuts overlay"> | <img src="docs/showcase/ui/ui-design-system.webp" alt="Design system style guide page"> |
+| **Expanded canvas**: every page full-screen | **Image tracer**: offline line-art tracing |
+| <img src="docs/showcase/ui/ui-expanded.webp" alt="Expanded canvas with a compact top bar"> | <img src="docs/showcase/ui/ui-tracer.webp" alt="Image tracer dialog tracing a line drawing"> |
 
 <p align="center">
   <img src="docs/showcase/ui/ui-mobile-dark.webp" alt="Ruled Studio on a phone, dark theme, Pages tab" width="260">
@@ -248,18 +254,16 @@ Chemistry, CS Systems, Physics & Optics, and 3D & Calculus.
 
 Every image below is real output from the running studio.
 
-<!-- SHOT:studio-a3 -->
+First pages of a few built-in templates (Templates menu):
 
-`@page size=a3-landscape cols=3` — floating text wrap, side-by-side figure shelves, timing
-waveforms, pointer arrows, a B-tree, linked list, Venn diagram, Hasse lattice, chair and
-Newman chemistry, and a Painter-sorted 3D surface on a single page.
-
-<p align="center">
-  <!-- SHOT:3d-calculus -->
-</p>
-
-`@page size=a4-2col` — a 3D saddle mesh with hidden-line occlusion, a matrix transformation
-grid, an RK4 ODE slope field and a midpoint Riemann sum.
+| Scientific notes | College notes | Rough notes |
+| --- | --- | --- |
+| <img src="docs/showcase/templates/sci_orgchem.webp" alt="Organic reaction mechanisms: mhchem SN1 and SN2 equations and a comparison table"> | <img src="docs/showcase/templates/col_linalg.webp" alt="Linear algebra lecture: Mermaid mindmap and eigenvalue working"> | <img src="docs/showcase/templates/rough_cram.webp" alt="Exam cram sheet: Mermaid gantt revision plan and formula table"> |
+| Organic Reaction Mechanisms | Linear Algebra | Exam Cram Sheet |
+| <img src="docs/showcase/templates/sci_molbio.webp" alt="Molecular biology: Mermaid flowchart of the central dogma and mhchem ATP hydrolysis"> | <img src="docs/showcase/templates/col_macro.webp" alt="Macroeconomics: Mermaid pie chart and multiplier math"> | <img src="docs/showcase/templates/rough_lab.webp" alt="Lab notebook: an SVG image, Mermaid sequence diagram and readings"> |
+| Molecular Biology | Macroeconomics | Lab Notebook |
+| <img src="docs/showcase/templates/sci_quantum.webp" alt="Quantum particle in a box: aligned derivation"> | <img src="docs/showcase/templates/col_thermo.webp" alt="Engineering thermodynamics: SVG Carnot PV diagram"> | <img src="docs/showcase/templates/rough_project.webp" alt="Project planning: Mermaid gantt chart and task list"> |
+| Quantum: Particle in a Box | Engineering Thermodynamics | Project Planning |
 
 ---
 
@@ -273,6 +277,8 @@ Press `?` in the studio for the same list.
 | Export PNG (current page) | `Ctrl/⌘` + `Shift` + `S` |
 | Insert block (palette) | `Ctrl/⌘` + `K` |
 | Expand canvas | `Ctrl/⌘` + `E` |
+| Collapse / expand editor panel | `Ctrl/⌘` + `Alt` + `[` |
+| Collapse / expand style panel | `Ctrl/⌘` + `Alt` + `]` |
 | Re-render / re-roll seed | `Ctrl/⌘` + `Enter` |
 | Zoom in | `Ctrl/⌘` + `=` |
 | Zoom out | `Ctrl/⌘` + `-` |
@@ -764,7 +770,7 @@ docs/
   DESIGN-SYSTEM.md          Design-system rules.
   design-system.html        Living style guide.
   notes-authoring.md        Full authoring reference.
-  showcase/, demo/          Real renders, demo video and poster.
+  showcase/                 Real renders: hero, UI tour and template pages.
 skills/scriptforge-notes/   Complete agent SKILL.md + maintenance checklist.
 .github/workflows/          GitHub Pages deployment.
 ```
