@@ -585,6 +585,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-4px); transform-origin: top left;
   transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2);
 }
+.sf-menu-list { max-height: calc(100dvh - var(--header-h) - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .sf-menu--end .sf-menu-list { left: auto; right: 0; transform-origin: top right; }
 .sf-menu.is-open > .sf-menu-list { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
 .sf-menu-item {

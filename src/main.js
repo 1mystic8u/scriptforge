@@ -4,7 +4,7 @@
  * autosave > starter preset) -> load fonts -> first render -> idle work (notes, SW).
  */
 
-import { PRESETS } from './data/presets.js';
+import { PRESETS, DEFAULT_PRESET } from './data/presets.js';
 import { initEvents } from './ui/events.js';
 import { initTheme } from './ui/theme.js';
 import { initPanels } from './ui/panels.js';
@@ -69,8 +69,8 @@ async function bootScriptForge() {
 
     // 3. Fall back to the starter preset when the editor is still empty.
     if (docInput && !docInput.value.trim()) {
-        if (PRESETS.spatial_cheatsheet) loadPreset('spatial_cheatsheet');
-        else docInput.value = PRESETS.ee_kmap;
+        const starter = PRESETS[DEFAULT_PRESET] ? DEFAULT_PRESET : Object.keys(PRESETS)[0];
+        if (starter) loadPreset(starter);
     }
 
     syncAllSliders();
