@@ -11,6 +11,8 @@
  */
 
 import { drawLabelOrMath } from './primitives.js';
+import { parseLatexToAST } from '../math/parser.js';
+import { measureMathAST } from '../math/measure.js';
 import {
     parseXml, parseDecls, parseStyleSheet, ruleMatches, resolveColor, parseColor, toCss,
     parseTransform, mmul, mapPoint, matScale, isAxisAligned, parseLength, IDENTITY
@@ -170,15 +172,30 @@ function decodeCaption(c) {
     return s.replace(/\s+/g, ' ').trim();
 }
 
-function wrapWords(text, maxW, fs) {
-    const words = text.split(' ').filter(Boolean);
-    const lines = [];
-    let cur = '';
-    for (const w of words) {
-        const t = cur ? cur + ' ' + w : w;
-        if (cur && t.length * fs * CHAR_W > maxW) { lines.push(cur); cur = w; } else cur = t;
+// Width of one caption token: $math$ is measured as typeset, words by glyph count.
+function tokenWidth(tok, fs) {
+    const m = /^([^$]*)\$([^$]+)\$([^$]*)$/.exec(tok);
+    if (m) {
+        let mw = m[2].length * fs * CHAR_W;
+        try { mw = measureMathAST(parseLatexToAST(m[2]), fs * 0.95).width || mw; } catch { /* keep estimate */ }
+        return mw + (m[1].length + m[3].length) * fs * CHAR_W;
     }
-    if (cur) lines.push(cur);
+    return tok.length * fs * CHAR_W;
+}
+
+// Wrap a caption into lines without ever splitting a $...$ span.
+function wrapWords(text, maxW, fs) {
+    const tokens = text.match(/[^\s$]*\$[^$]+\$[^\s$]*|[^\s$]+|\$/g) || [];
+    const space = fs * 0.30;
+    const lines = [];
+    let cur = [];
+    let curW = 0;
+    for (const t of tokens) {
+        const w = tokenWidth(t, fs);
+        if (cur.length && curW + space + w > maxW) { lines.push({ text: cur.join(' '), w: curW }); cur = [t]; curW = w; }
+        else { curW += (cur.length ? space : 0) + w; cur.push(t); }
+    }
+    if (cur.length) lines.push({ text: cur.join(' '), w: curW });
     return lines;
 }
 
@@ -635,9 +652,8 @@ export function renderSvgDiagram(ctx, rc, params, startX, startY, availWidth, ch
             const co = { ...opts, ink: capInk };
             let y = startY + TOP_PAD + L.drawH + BOT_PAD + CAP_GAP + L.capFs * 0.9;
             for (const line of L.capLines) {
-                const w = line.length * L.capFs * CHAR_W;
-                const x = startX + Math.max(0, (L.avail - w) / 2);
-                drawLabelOrMath(ctx, rc, line, x, y, L.capFs, charCounterRef, co);
+                const x = startX + Math.max(0, (L.avail - line.w) / 2);
+                drawLabelOrMath(ctx, rc, line.text, x, y, L.capFs, charCounterRef, co);
                 y += L.capLineH;
             }
         }

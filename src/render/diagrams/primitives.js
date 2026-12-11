@@ -178,9 +178,12 @@ export function drawLabelOrMath(ctx, rc, text, x, y, fontSize, charCounterRef, o
     const str = String(text ?? '').trim();
     if (!str) return 0;
 
-    // Pure math expression or contains LaTeX commands / sub / sup
-    if ((str.startsWith('$') && str.endsWith('$') && str.length > 2) ||
-        str.includes('\\') || str.includes('_') || str.includes('^')) {
+    // Pure math: one $...$ span, or bare TeX (commands / sub / sup) with no $ at all.
+    // Text that mixes words with $inline math$ falls through to the mixed path.
+    const dollars = (str.match(/\$/g) || []).length;
+    const pureDollar = dollars === 2 && str.startsWith('$') && str.endsWith('$') && str.length > 2;
+    const bareTex = dollars === 0 && (str.includes('\\') || str.includes('_') || str.includes('^'));
+    if (pureDollar || bareTex) {
         const cleanMath = (str.startsWith('$') && str.endsWith('$')) ? str.slice(1, -1) : str;
         const ast = parseLatexToAST(cleanMath);
         const endX = renderMathAST(ctx, rc, ast, x, y, fontSize, charCounterRef, opts);

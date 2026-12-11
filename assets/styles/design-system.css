@@ -707,7 +707,6 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .sf-grow { flex: 1; min-width: 0; }
 .sf-text-2 { color: var(--text-2); }
 .sf-text-3 { color: var(--text-3); }
-.sf-hide-sm { display: initial; }
 /* Very narrow phones: icon-only labels so the header never overflows. */
 @media (max-width: 419px) {
   .sf-hide-xs { display: none !important; }

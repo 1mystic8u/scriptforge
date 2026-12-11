@@ -152,7 +152,7 @@ $$\\int_0^L|\\psi|^2dx=1\\;\\Longrightarrow\\;A=\\sqrt{\\frac2L},\\qquad \\psi_n
 <text x="40" y="186" text-anchor="middle" style="fill:var(--fg-2);font-size:11px">0</text>
 <text x="480" y="186" text-anchor="middle" style="fill:var(--fg-2);font-size:11px">L</text>
 </svg>
-<p class="fig-cap">Standing waves: n-1 interior nodes, energy growing as n squared.</p>
+<p class="fig-cap">Standing waves: $n-1$ interior nodes, with energy $E_n \\propto n^2$.</p>
 </div>
 
 ## 2. Transitions between levels
@@ -240,7 +240,7 @@ $$\\ce{ATP^{4-} + H2O -> ADP^{3-} + HPO4^{2-} + H+}\\qquad \\Delta G^{\\circ\\pr
 <polygon points="430,50 424,53 424,47" style="fill:var(--line-strong)"/>
 <text x="300" y="108" text-anchor="middle" style="fill:var(--fg-2);font-size:11px">repeat 25 to 35 cycles: copies = 2^n</text>
 </svg>
-<p class="fig-cap">Each cycle doubles the target: after n cycles there are N0 x 2^n copies.</p>
+<p class="fig-cap">Each cycle doubles the target: after $n$ cycles there are $N_0 \\cdot 2^n$ copies.</p>
 </div>
 
 > [!TIP]
@@ -421,7 +421,7 @@ Diagonalisation: $A=PDP^{-1}$, hence $A^k=PD^kP^{-1}$.
 <text x="118" y="192" text-anchor="middle" style="fill:var(--green-ink);font-size:12px;font-weight:700">proj of b on a</text>
 <text x="222" y="116" style="fill:var(--fg-2);font-size:12px">e = b - p</text>
 </svg>
-<p class="fig-cap">The error vector e is orthogonal to a; the projection p is the closest point on the line.</p>
+<p class="fig-cap">The error $\\vec{e} = \\vec{b} - \\vec{p}$ is orthogonal to $\\vec{a}$; $\\vec{p}$ is the closest point on the line.</p>
 </div>
 
 $$\\mathbf p=\\frac{\\mathbf a^\\top\\mathbf b}{\\mathbf a^\\top\\mathbf a}\\,\\mathbf a,\\qquad P=\\frac{\\mathbf a\\mathbf a^\\top}{\\mathbf a^\\top\\mathbf a},\\qquad P^2=P=P^\\top$$
@@ -642,7 +642,7 @@ $$PV=nRT,\\qquad \\Delta U=nC_V\\Delta T,\\qquad PV^\\gamma=\\text{const (adiaba
 <text x="170" y="196" style="fill:var(--blue-ink);font-size:11.5px;font-weight:700">3-4 isothermal, T_C</text>
 <text x="52" y="110" style="fill:var(--fg-2);font-size:11px">4-1</text>
 </svg>
-<p class="fig-cap">Two isotherms and two adiabats enclose the net work.</p>
+<p class="fig-cap">Two isotherms and two adiabats enclose the net work $W = \\oint P\\,dV$.</p>
 </div>
 
 Heat in and out are in the ratio of the reservoir temperatures, so
