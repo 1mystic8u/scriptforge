@@ -724,6 +724,8 @@ function layoutGraph(M, dirIn, fsScale, base) {
         return { x: cx + dx * t, y: cy + dy * t };
     };
     const routes = [];
+    const crossVals = nodes.map((n) => (horizontal ? itemOf.get(n.id).y : itemOf.get(n.id).x));
+    const midCross = crossVals.length ? (Math.min(...crossVals) + Math.max(...crossVals)) / 2 : 0;
     const pairCount = new Map();
     const pairIdx = new Map();
     for (const e of M.edges) {
@@ -740,7 +742,19 @@ function layoutGraph(M, dirIn, fsScale, base) {
         const total = pairCount.get(key);
         const idx = pairIdx.get(key) || 0;
         pairIdx.set(key, idx + 1);
-        let pts = x.chain.map((it) => ({ x: it.x, y: it.y }));
+        // A label carried by a dummy item sits beside the edge, not under it:
+        // the edge hugs the inner side of the label box, the text goes outside.
+        let pts = x.chain.map((it) => {
+            if (it.carry !== e) return { x: it.x, y: it.y };
+            if (horizontal) {
+                const up = it.y < midCross;
+                it.lab = { x: it.x, y: up ? it.y - 3 : it.y + 3 };
+                return { x: it.x, y: up ? it.y + e.lh / 2 + 2 : it.y - e.lh / 2 - 2 };
+            }
+            const left = it.x < midCross;
+            it.lab = { x: left ? it.x - 3 : it.x + 3, y: it.y };
+            return { x: left ? it.x + e.lw / 2 + 3 : it.x - e.lw / 2 - 3, y: it.y };
+        });
         if (pts.length === 2 && total > 1) {
             const mx = (pts[0].x + pts[1].x) / 2;
             const my = (pts[0].y + pts[1].y) / 2;
@@ -758,7 +772,7 @@ function layoutGraph(M, dirIn, fsScale, base) {
         let label = null;
         if (e.label) {
             const carrier = x.chain.find((it) => it.carry === e);
-            if (carrier) label = { x: carrier.x, y: carrier.y, mode: 'center' };
+            if (carrier) label = { x: (carrier.lab || carrier).x, y: (carrier.lab || carrier).y, mode: 'center' };
             else {
                 const a = pts[Math.floor((L - 1) / 2)];
                 const b = pts[Math.floor((L - 1) / 2) + 1];
@@ -770,6 +784,60 @@ function layoutGraph(M, dirIn, fsScale, base) {
         routes.push({ e, pts, label });
     }
 
+    // --- edge labels: slide each free label along its edge (and to either side)
+    // to the spot that overlaps the fewest nodes, labels and edge strokes.
+    const labelBox = (lb, w, h) => {
+        if (lb.mode === 'center') return [lb.x - w / 2, lb.y - h / 2, lb.x + w / 2, lb.y + h / 2];
+        if (lb.mode === 'right') return [lb.x + 4, lb.y - h / 2, lb.x + 8 + w, lb.y + h / 2];
+        if (lb.mode === 'left') return [lb.x - 8 - w, lb.y - h / 2, lb.x - 4, lb.y + h / 2];
+        if (lb.mode === 'below') return [lb.x - w / 2, lb.y + 4, lb.x + w / 2, lb.y + h + 8];
+        return [lb.x - w / 2, lb.y - h - 6, lb.x + w / 2, lb.y];
+    };
+    const boxHit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const segHit = (bx, p, q) => {
+        // length of segment p-q inside box bx (sampled)
+        let n = 0;
+        const k = Math.max(12, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 4));
+        for (let i = 0; i <= k; i++) {
+            const x = p.x + (q.x - p.x) * i / k; const y = p.y + (q.y - p.y) * i / k;
+            if (x > bx[0] && x < bx[2] && y > bx[1] && y < bx[3]) n++;
+        }
+        return n;
+    };
+    const pointAt = (pts, t) => {
+        const seg = [];
+        let tot = 0;
+        for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); seg.push(d); tot += d; }
+        let want = tot * t;
+        for (let i = 0; i < seg.length; i++) {
+            if (want <= seg[i] || i === seg.length - 1) { const f = seg[i] ? Math.min(1, want / seg[i]) : 0; return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f }; }
+            want -= seg[i];
+        }
+        return pts[0];
+    };
+    const placed = [];
+    const nodeBoxes = nodes.map((n) => { const it = itemOf.get(n.id); return [it.x - n.w / 2 - 3, it.y - n.h / 2 - 3, it.x + n.w / 2 + 3, it.y + n.h / 2 + 3]; });
+    for (const r of routes) if (r.label && r.label.mode === 'center') placed.push(labelBox(r.label, r.e.lw, r.e.lh));
+    const free = routes.filter((r) => r.label && r.label.mode !== 'center');
+    free.sort((a, b) => a.label.y - b.label.y || a.label.x - b.label.x);
+    const modes = horizontal ? ['above', 'below'] : ['right', 'left'];
+    const fracs = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82, 0.12, 0.88];
+    for (const r of free) {
+        let best = null;
+        fracs.forEach((t, ti) => modes.forEach((mode, mi) => {
+            const pt = pointAt(r.pts, t);
+            const lb = { x: pt.x, y: pt.y, mode };
+            const bx = labelBox(lb, r.e.lw, r.e.lh);
+            let cost = ti * 0.5 + mi * 0.8;
+            for (const b of placed) cost += boxHit(bx, b) * 4;
+            for (const b of nodeBoxes) cost += boxHit(bx, b) * 2;
+            for (const o of routes) for (let i = 0; i < o.pts.length - 1; i++) cost += segHit(bx, o.pts[i], o.pts[i + 1]) * 6;
+            if (!best || cost < best.cost) best = { cost, lb, bx };
+        }));
+        r.label = best.lb;
+        placed.push(best.bx);
+    }
+
     // --- bounds + shift
     let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
     const grow = (ax, ay, bx, by) => { x0 = Math.min(x0, ax); y0 = Math.min(y0, ay); x1 = Math.max(x1, bx); y1 = Math.max(y1, by); };
@@ -779,9 +847,8 @@ function layoutGraph(M, dirIn, fsScale, base) {
         for (const p of r.pts) grow(p.x, p.y, p.x, p.y);
         if (r.label) {
             const w = r.e.lw; const h = r.e.lh;
-            if (r.label.mode === 'center') grow(r.label.x - w / 2, r.label.y - h / 2, r.label.x + w / 2, r.label.y + h / 2);
-            else if (r.label.mode === 'right') grow(r.label.x + 4, r.label.y - h / 2, r.label.x + 8 + w, r.label.y + h / 2);
-            else grow(r.label.x - w / 2, r.label.y - h - 6, r.label.x + w / 2, r.label.y);
+            const bx = labelBox(r.label, w, h);
+            grow(bx[0], bx[1], bx[2], bx[3]);
         }
     }
     for (const e of loops) {
@@ -952,6 +1019,8 @@ function drawGraph(ctx, rc, L, ox, oy, c, ink, roughOpts, opts) {
                 let ty;
                 if (r.label.mode === 'center') { tx = ox + r.label.x - tw / 2; ty = oy + r.label.y - ((lines.length - 1) * lhh) / 2 + L.edgeFs * 0.3 + i * lhh; }
                 else if (r.label.mode === 'right') { tx = ox + r.label.x + 6; ty = oy + r.label.y - ((lines.length - 1) * lhh) / 2 + L.edgeFs * 0.3 + i * lhh; }
+                else if (r.label.mode === 'left') { tx = ox + r.label.x - 6 - tw; ty = oy + r.label.y - ((lines.length - 1) * lhh) / 2 + L.edgeFs * 0.3 + i * lhh; }
+                else if (r.label.mode === 'below') { tx = ox + r.label.x - tw / 2; ty = oy + r.label.y + 6 + L.edgeFs * 0.8 + i * lhh; }
                 else { tx = ox + r.label.x - tw / 2; ty = oy + r.label.y - 6 - (lines.length - 1 - i) * lhh; }
                 drawText(ctx, rc, ln, tx, ty, L.edgeFs, c, oSec);
             });
