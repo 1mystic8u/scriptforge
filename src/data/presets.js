@@ -37,10 +37,10 @@ tags: [organic-chemistry, mechanisms, mhchem]
 color: green
 ---
 
-# SN1 vs SN2 : Reaction Mechanisms
+# Substitution: SN1 vs SN2
 
 > [!NOTE]
-> Chemistry is typeset with mhchem: write \`$\\ce{...}$\` inline or \`$$\\ce{...}$$\` for display reactions.
+> Chemistry is typeset with mhchem: write reactions with the ce macro inside dollar signs, inline or as display math.
 
 ## 1. The two limiting pathways
 
@@ -152,7 +152,7 @@ $$\\int_0^L|\\psi|^2dx=1\\;\\Longrightarrow\\;A=\\sqrt{\\frac2L},\\qquad \\psi_n
 <text x="40" y="186" text-anchor="middle" style="fill:var(--fg-2);font-size:11px">0</text>
 <text x="480" y="186" text-anchor="middle" style="fill:var(--fg-2);font-size:11px">L</text>
 </svg>
-<p class="fig-cap">Standing waves: $n-1$ interior nodes, energy growing as $n^2$.</p>
+<p class="fig-cap">Standing waves: n-1 interior nodes, energy growing as n squared.</p>
 </div>
 
 ## 2. Transitions between levels
@@ -240,7 +240,7 @@ $$\\ce{ATP^{4-} + H2O -> ADP^{3-} + HPO4^{2-} + H+}\\qquad \\Delta G^{\\circ\\pr
 <polygon points="430,50 424,53 424,47" style="fill:var(--line-strong)"/>
 <text x="300" y="108" text-anchor="middle" style="fill:var(--fg-2);font-size:11px">repeat 25 to 35 cycles: copies = 2^n</text>
 </svg>
-<p class="fig-cap">Each cycle doubles the target: after $n$ cycles there are $N_0\\cdot 2^n$ copies.</p>
+<p class="fig-cap">Each cycle doubles the target: after n cycles there are N0 x 2^n copies.</p>
 </div>
 
 > [!TIP]
@@ -907,9 +907,9 @@ Mean titre: $\\bar V=(16.70+16.55+16.60)/3=16.62\\ \\mathrm{mL}$.
 ## Calculation
 
 $$\\begin{aligned}
-n_\\text{NaOH}&=0.100\\times0.01662=1.662\\times10^{-3}\\ \\mathrm{mol}\\
-c_\\text{acid}&=\\frac{1.662\\times10^{-3}}{0.01000}=0.166\\ \\mathrm{M}\\
-\\text{mass fraction}&\\approx\\frac{0.166\\times60.05}{1000\\times1.01}\\approx 1.0\\%\\ \\text{(diluted vinegar)}
+n_\\text{NaOH}&=0.100\\times0.01662\\\\
+&=1.662\\times10^{-3}\\ \\mathrm{mol}\\\\
+c_\\text{acid}&=\\frac{1.662\\times10^{-3}}{0.01000}=0.166\\ \\mathrm{M}
 \\end{aligned}$$
 
 [DIAGRAM: grid | cols=Quantity,Value,Unit | rows=Mean titre~16.62~mL;NaOH conc~0.100~M;Acid conc~0.166~M]
