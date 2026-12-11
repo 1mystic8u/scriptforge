@@ -119,7 +119,7 @@ export function autoLevels(luma) {
     for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.01) { lo = v; break; } }
     acc = 0;
     for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.01) { hi = v; break; } }
-    if (hi - lo < 24) return luma; // flat image: do not amplify noise
+    if (hi - lo < 70) return luma; // flat image: do not amplify noise
     const k = 255 / (hi - lo);
     for (let i = 0; i < luma.length; i++) luma[i] = Math.max(0, Math.min(255, (luma[i] - lo) * k));
     return luma;
@@ -546,6 +546,59 @@ function smoothPoints(pts, closed, radius) {
     return out;
 }
 
+/**
+ * Split a polyline where it turns sharply (corners of boxes, letters) so the later spline does not
+ * round or overshoot them. Closed loops with no corner stay closed.
+ */
+function splitAtCorners(pts, closed, k) {
+    const n = pts.length;
+    if (n < 2 * k + 3) return [{ pts, closed }];
+    const cut = [];
+    const ang = (i) => {
+        const a = pts[Math.max(0, i - k)], b = pts[i], c = pts[Math.min(n - 1, i + k)];
+        const v1x = b[0] - a[0], v1y = b[1] - a[1], v2x = c[0] - b[0], v2y = c[1] - b[1];
+        const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+        if (l1 < k * 0.7 || l2 < k * 0.7) return 0;
+        return Math.acos(Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)))) * 180 / Math.PI;
+    };
+    for (let i = k; i < n - k; i++) {
+        const a = ang(i);
+        if (a < 50) continue;
+        let best = true;
+        for (let j = Math.max(k, i - k); j <= Math.min(n - k - 1, i + k); j++) if (j !== i && ang(j) > a) { best = false; break; }
+        if (best && (!cut.length || i - cut[cut.length - 1] > k)) cut.push(i);
+    }
+    if (!cut.length) return [{ pts, closed }];
+    const out = [];
+    let start = 0;
+    for (const c of cut) { out.push({ pts: pts.slice(start, c + 1), closed: false }); start = c; }
+    out.push({ pts: pts.slice(start), closed: false });
+    if (closed && out.length > 1) { // join the tail with the head: they share the start corner
+        const tail = out.pop();
+        out[0] = { pts: tail.pts.concat(out[0].pts.slice(1)), closed: false };
+    }
+    return out.filter((p) => p.pts.length >= 2);
+}
+
+/** After simplification, cut at sharp vertices so spline rendering keeps true corners. */
+function splitSharpVertices(pts, closed) {
+    const n = pts.length;
+    if (n < 3) return [{ pts, closed }];
+    const out = [];
+    let start = 0;
+    for (let i = 1; i < n - 1; i++) {
+        const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+        const v1x = b[0] - a[0], v1y = b[1] - a[1], v2x = c[0] - b[0], v2y = c[1] - b[1];
+        const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+        if (!l1 || !l2) continue;
+        const cos = (v1x * v2x + v1y * v2y) / (l1 * l2);
+        if (cos < 0.5) { out.push({ pts: pts.slice(start, i + 1), closed: false }); start = i; } // > 60 degree turn
+    }
+    if (!out.length) return [{ pts, closed }];
+    out.push({ pts: pts.slice(start), closed: false });
+    return out;
+}
+
 function countPoints(strokes) { let n = 0; for (const s of strokes) n += s.pts.length; return n; }
 
 /** Greedy nearest-neighbour ordering; strokes may be reversed. Starts top-left. */
@@ -633,12 +686,13 @@ export function traceImage(img, options = {}, onProgress) {
         const sideScale = Math.max(w, h) / 720; // thresholds are tuned at 720px
         if (o.invert) for (let i = 0; i < luma.length; i++) luma[i] = 255 - luma[i];
         prog('Levels', 0.1);
-        autoLevels(luma);
 
         let mode = o.mode;
         if (mode !== 'line' && mode !== 'photo') {
             let probe = luma;
-            if (Math.max(w, h) >= 48) { probe = Float32Array.from(luma); flattenBackground(probe, w, h); autoLevels(probe); }
+            probe = Float32Array.from(luma);
+            if (Math.max(w, h) >= 48) flattenBackground(probe, w, h);
+            autoLevels(probe);
             mode = detectMode(probe, w, h).mode;
         }
 
@@ -686,6 +740,7 @@ export function traceImage(img, options = {}, onProgress) {
         } else {
             prog('Denoising', 0.3);
             prog('Finding edges', 0.5);
+            autoLevels(luma);
             bin = cannyEdges(luma, w, h, detail);
             removeSmallComponents(bin, w, h, Math.max(4, Math.round((5 + (1 - detail) * 6) * sideScale)));
             zhangSuenThinning(bin, w, h, 4);
@@ -693,20 +748,30 @@ export function traceImage(img, options = {}, onProgress) {
 
         prog('Tracing paths', 0.72);
         const minLen = Math.max(2, (Number(o.minLength) || 10) * sideScale);
-        let raw = traceSkeleton(bin, w, h, { spurLen: Math.max(3, Math.round(minLen * 0.6)) });
+        let raw = traceSkeleton(bin, w, h, { spurLen: Math.max(3, Math.round(minLen * 0.35)) });
         raw = raw.filter((s) => polyLength(s.pts) >= minLen);
 
         prog('Smoothing', 0.85);
         const sRadius = Math.round(smooth * 4);
-        const prepared = raw.map((s) => ({ closed: s.closed, pts: smoothPoints(s.pts, s.closed, sRadius) }));
+        const prepared = [];
+        for (const s of raw) {
+            for (const piece of splitAtCorners(s.pts, s.closed, Math.max(5, Math.round(6 * sideScale)))) {
+                if (polyLength(piece.pts) >= Math.min(minLen, 6)) prepared.push({ closed: piece.closed, pts: smoothPoints(piece.pts, piece.closed, sRadius) });
+            }
+        }
         const baseEps = (0.7 + (1 - detail) * 1.4 + smooth * 0.5) * Math.max(0.7, sideScale);
         const maxPoints = Math.max(60, o.maxPoints | 0 || 2200);
         const fillBudgetSegs = fillSegs.length;
         let eps = baseEps, strokes;
-        const simplifyAll = (e) => prepared.map((s) => ({
-            closed: s.closed,
-            pts: simplifyPolylineRDP(s.pts, e).map((p) => [Math.round(p[0]), Math.round(p[1])])
-        })).filter((s) => s.pts.length >= 2);
+        const simplifyAll = (e) => {
+            const res = [];
+            for (const s of prepared) {
+                const pts = simplifyPolylineRDP(s.pts, e).map((p) => [Math.round(p[0]), Math.round(p[1])]);
+                if (pts.length < 2) continue;
+                for (const piece of splitSharpVertices(pts, s.closed)) res.push(piece);
+            }
+            return res;
+        };
         strokes = simplifyAll(eps);
         let guard = 0;
         while (countPoints(strokes) + fillBudgetSegs * 2 > maxPoints && guard++ < 14) {

@@ -1,244 +1,155 @@
 /**
- * ScriptForge Pipeline A: 1px Zhang-Suen Morphological Skeletonizer & RDP Curve Simplifier (Wave 2)
- * Converts any uploaded diagram photo/screenshot into crisp 1px centerline polylines
- * (eliminating hollow double-outlines) and stores them in `state.customContours`.
+ * Image Tracer glue (browser side). Pure algorithms live in ./tracer.js; the text encoding in ./traceCodec.js.
+ * - loadImageFile / readClipboardImage: File/Blob -> RGBA (everything stays local, no network)
+ * - runTrace: module Worker with a synchronous fallback, progress callback, cancellation by id
+ * - handleImageDiagramUpload: legacy `#diagramUpload` entry point (traces and inserts an encoded diagram)
  */
-
 import * as stateMod from '../core/state.js';
+import { traceImage, simplifyPolylineRDP, zhangSuenThinning } from './tracer.js';
+import { makeTraceTag } from './traceCodec.js';
 
-/**
- * Ramer-Douglas-Peucker (RDP) Polyline Simplification
- */
-export function simplifyPolylineRDP(pts, epsilon = 1.6) {
-    if (!Array.isArray(pts) || pts.length <= 2) return pts;
+export { simplifyPolylineRDP, zhangSuenThinning };
 
-    let maxDist = 0;
-    let index = 0;
-    const [x1, y1] = pts[0];
-    const [x2, y2] = pts[pts.length - 1];
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const lenSq = dx * dx + dy * dy;
+const MAX_FILE_BYTES = 40 * 1024 * 1024;
+const MAX_PIXELS = 60e6;
 
-    for (let i = 1; i < pts.length - 1; i++) {
-        const [px, py] = pts[i];
-        let dist;
-        if (lenSq === 0) {
-            dist = Math.hypot(px - x1, py - y1);
+/** Decode an image File/Blob into RGBA at <= maxSide on the long edge. Rejects with an Error. */
+export async function loadImageFile(file, maxSide = 900) {
+    if (!file) throw new Error('No image selected.');
+    if (file.size > MAX_FILE_BYTES) throw new Error('Image is too large (limit 40 MB).');
+    if (file.type && !/^image\//i.test(file.type)) throw new Error('That file is not an image.');
+    let bitmap = null;
+    let imgEl = null;
+    let url = '';
+    let w, h;
+    try {
+        if (typeof createImageBitmap === 'function') {
+            bitmap = await createImageBitmap(file);
+            w = bitmap.width; h = bitmap.height;
         } else {
-            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
-            dist = Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+            url = URL.createObjectURL(file);
+            imgEl = await new Promise((res, rej) => {
+                const im = new Image();
+                im.onload = () => res(im);
+                im.onerror = () => rej(new Error('Could not decode this image.'));
+                im.src = url;
+            });
+            w = imgEl.naturalWidth; h = imgEl.naturalHeight;
         }
-        if (dist > maxDist) {
-            index = i;
-            maxDist = dist;
-        }
+    } catch (e) {
+        if (url) URL.revokeObjectURL(url);
+        throw new Error('Could not decode this image (unsupported or corrupt).');
     }
+    try {
+        if (!(w > 0 && h > 0) || w * h > MAX_PIXELS) throw new Error('Image dimensions are not supported.');
+        const s = Math.min(1, maxSide / Math.max(w, h));
+        const cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+        const c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, cw, ch);
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(bitmap || imgEl, 0, 0, cw, ch);
+        const id = g.getImageData(0, 0, cw, ch);
+        return { data: id.data, width: cw, height: ch, name: file.name || 'image' };
+    } finally {
+        if (bitmap && bitmap.close) bitmap.close();
+        if (url) URL.revokeObjectURL(url);
+    }
+}
 
-    if (maxDist > epsilon) {
-        const left = simplifyPolylineRDP(pts.slice(0, index + 1), epsilon);
-        const right = simplifyPolylineRDP(pts.slice(index), epsilon);
-        return left.slice(0, -1).concat(right);
+let worker = null;
+let workerBroken = typeof Worker === 'undefined';
+let seq = 0;
+const pending = new Map();
+
+function ensureWorker() {
+    if (workerBroken) return null;
+    if (worker) return worker;
+    try {
+        worker = new Worker(new URL('./traceWorker.js', import.meta.url), { type: 'module' });
+        worker.onmessage = (e) => {
+            const m = e.data || {};
+            const p = pending.get(m.id);
+            if (!p) return;
+            if (m.type === 'progress') { if (p.onProgress) p.onProgress(m.label, m.f); return; }
+            pending.delete(m.id);
+            if (m.type === 'done') p.resolve(m.result); else p.reject(new Error(m.message || 'Trace failed'));
+        };
+        worker.onerror = () => {
+            workerBroken = true;
+            try { worker.terminate(); } catch { /* ignore */ }
+            worker = null;
+            // re-run anything in flight synchronously
+            for (const [id, p] of pending) { pending.delete(id); p.fallback(); }
+        };
+    } catch {
+        workerBroken = true;
+        worker = null;
     }
-    return [pts[0], pts[pts.length - 1]];
+    return worker;
 }
 
 /**
- * Zhang-Suen Morphological Thinning (Skeletonization) on a binary Uint8Array(W * H)
- * Reduces thick strokes to 1-pixel-wide topological centerlines.
+ * Trace `img` ({data,width,height}). Returns { promise, cancel }. Newer calls supersede cancelled ones
+ * (a cancelled promise resolves with null).
  */
-export function zhangSuenThinning(bin, W, H, maxIterations = 24) {
-    const toClear = new Int32Array(W * H);
-
-    for (let iter = 0; iter < maxIterations; iter++) {
-        let changed = false;
-
-        for (let step = 0; step < 2; step++) {
-            let clearCount = 0;
-
-            for (let y = 1; y < H - 1; y++) {
-                const row = y * W;
-                for (let x = 1; x < W - 1; x++) {
-                    const idx = row + x;
-                    if (bin[idx] === 0) continue;
-
-                    const p2 = bin[idx - W];
-                    const p3 = bin[idx - W + 1];
-                    const p4 = bin[idx + 1];
-                    const p5 = bin[idx + W + 1];
-                    const p6 = bin[idx + W];
-                    const p7 = bin[idx + W - 1];
-                    const p8 = bin[idx - 1];
-                    const p9 = bin[idx - W - 1];
-
-                    const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
-                    if (B < 2 || B > 6) continue;
-
-                    const A = (p2 === 0 && p3 === 1 ? 1 : 0) +
-                              (p3 === 0 && p4 === 1 ? 1 : 0) +
-                              (p4 === 0 && p5 === 1 ? 1 : 0) +
-                              (p5 === 0 && p6 === 1 ? 1 : 0) +
-                              (p6 === 0 && p7 === 1 ? 1 : 0) +
-                              (p7 === 0 && p8 === 1 ? 1 : 0) +
-                              (p8 === 0 && p9 === 1 ? 1 : 0) +
-                              (p9 === 0 && p2 === 1 ? 1 : 0);
-
-                    if (A !== 1) continue;
-
-                    const m1 = step === 0 ? (p2 * p4 * p6) : (p2 * p4 * p8);
-                    const m2 = step === 0 ? (p4 * p6 * p8) : (p2 * p6 * p8);
-                    if (m1 === 0 && m2 === 0) {
-                        toClear[clearCount++] = idx;
-                    }
-                }
-            }
-
-            if (clearCount > 0) {
-                changed = true;
-                for (let k = 0; k < clearCount; k++) {
-                    bin[toClear[k]] = 0;
-                }
-            }
+export function runTrace(img, options, onProgress) {
+    const id = ++seq;
+    let cancelled = false;
+    const promise = new Promise((resolve, reject) => {
+        const finish = (r) => resolve(cancelled ? null : r);
+        const sync = () => {
+            setTimeout(() => {
+                if (cancelled) return resolve(null);
+                try { finish(traceImage(img, options, onProgress)); } catch (e) { reject(e); }
+            }, 20);
+        };
+        const w = ensureWorker();
+        if (!w) return sync();
+        pending.set(id, { resolve: finish, reject, onProgress: (l, f) => { if (!cancelled && onProgress) onProgress(l, f); }, fallback: sync });
+        try {
+            // copy: the main thread keeps its pixels for re-tracing with other settings
+            w.postMessage({ id, img: { data: img.data.slice ? img.data.slice() : img.data, width: img.width, height: img.height }, options });
+        } catch {
+            pending.delete(id);
+            sync();
         }
-
-        if (!changed) break;
-    }
-
-    return bin;
+    });
+    return { promise, cancel: () => { cancelled = true; pending.delete(id); } };
 }
 
-/**
- * Extracts simplified centerline polylines from an HTMLImageElement.
- */
-export function extractSkeletonPolylinesFromImage(img, targetW = 480, targetH = 190) {
-    const off = document.createElement('canvas');
-    off.width = targetW;
-    off.height = targetH;
-    const octx = off.getContext('2d');
-    octx.fillStyle = '#ffffff';
-    octx.fillRect(0, 0, targetW, targetH);
-
-    const scale = Math.min((targetW - 16) / img.width, (targetH - 16) / img.height);
-    const drawW = img.width * scale;
-    const drawH = img.height * scale;
-    octx.drawImage(img, (targetW - drawW) / 2, (targetH - drawH) / 2, drawW, drawH);
-
-    const rgba = octx.getImageData(0, 0, targetW, targetH).data;
-    const lum = new Float32Array(targetW * targetH);
-    let sumLum = 0;
-
-    for (let i = 0; i < targetW * targetH; i++) {
-        const idx = i * 4;
-        const l = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
-        lum[i] = l;
-        sumLum += l;
-    }
-
-    const meanLum = sumLum / (targetW * targetH);
-    const thresh = Math.min(205, Math.max(95, meanLum * 0.86));
-    const bin = new Uint8Array(targetW * targetH);
-
-    for (let y = 1; y < targetH - 1; y++) {
-        for (let x = 1; x < targetW - 1; x++) {
-            const i = y * targetW + x;
-            const grad = Math.abs(lum[i] - lum[i + 1]) + Math.abs(lum[i] - lum[i + targetW]);
-            if (lum[i] < thresh || grad > 42) {
-                bin[i] = 1;
-            }
-        }
-    }
-
-    // Thin thick lines down to 1px centerlines
-    zhangSuenThinning(bin, targetW, targetH, 22);
-
-    // Trace 8-connected skeleton chains
-    const visited = new Uint8Array(targetW * targetH);
-    const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-    const polylines = [];
-
-    for (let y = 1; y < targetH - 1; y++) {
-        for (let x = 1; x < targetW - 1; x++) {
-            const startIdx = y * targetW + x;
-            if (bin[startIdx] && !visited[startIdx]) {
-                const chain = [[x, y]];
-                visited[startIdx] = 1;
-                let cx = x, cy = y;
-
-                for (let step = 0; step < 140; step++) {
-                    let moved = false;
-                    for (const [dx, dy] of dirs) {
-                        const nx = cx + dx;
-                        const ny = cy + dy;
-                        const nIdx = ny * targetW + nx;
-                        if (nx > 0 && ny > 0 && nx < targetW - 1 && ny < targetH - 1 && bin[nIdx] && !visited[nIdx]) {
-                            visited[nIdx] = 1;
-                            chain.push([nx, ny]);
-                            cx = nx;
-                            cy = ny;
-                            moved = true;
-                            break;
-                        }
-                    }
-                    if (!moved) break;
-                }
-
-                if (chain.length >= 4) {
-                    const simplified = simplifyPolylineRDP(chain, 1.45);
-                    if (simplified.length >= 2) {
-                        polylines.push(simplified);
-                    }
-                }
-            }
-        }
-    }
-
-    return polylines.slice(0, 360);
-}
-
-/**
- * Handles file upload event from `#diagramUpload` or `#vlmImageInput`.
- */
-export function handleImageDiagramUpload(event, onCompleteCallback) {
+/** Legacy entry for `#diagramUpload`: trace with defaults and insert an encoded, reload-safe diagram line. */
+export async function handleImageDiagramUpload(event, onCompleteCallback) {
     const file = event?.target?.files?.[0];
     if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-            const contours = extractSkeletonPolylinesFromImage(img);
-            const stateObj = stateMod.state || stateMod.default || stateMod;
-            if (stateObj) {
-                stateObj.customContours = contours;
-                stateObj.customDiagramContours = contours;
-            }
-            if (typeof window !== 'undefined') {
-                window.customDiagramContours = contours;
-            }
-
-            const statusEl = document.getElementById('uploadedDiagramStatus');
-            const nameEl = document.getElementById('uploadedDiagramName');
-            const found = contours.length > 0;
-            if (statusEl) statusEl.classList.remove('hidden');
-            if (nameEl) {
-                nameEl.textContent = found
-                    ? `Skeletonized ${contours.length} crisp 1px strokes from "${file.name}"`
-                    : 'No clear centerlines found — try a higher-contrast line drawing.';
-            }
-
-            const editor = document.getElementById('docInput');
-            if (editor && found && !editor.value.includes('[DIAGRAM: custom_image]')) {
-                editor.value += '\n\n[DIAGRAM: custom_image]\n';
+    const statusEl = document.getElementById('uploadedDiagramStatus');
+    const nameEl = document.getElementById('uploadedDiagramName');
+    try {
+        const img = await loadImageFile(file);
+        const result = await runTrace(img, {}).promise;
+        const strokes = result ? result.strokes.filter((s) => !s.fill) : [];
+        const contours = strokes.map((s) => s.pts);
+        const stateObj = stateMod.state || stateMod.default || stateMod;
+        if (stateObj) { stateObj.customContours = contours; stateObj.customDiagramContours = contours; }
+        if (statusEl) statusEl.classList.remove('hidden');
+        if (nameEl) nameEl.textContent = contours.length
+            ? `Traced ${contours.length} strokes from "${file.name}"`
+            : 'No clear strokes found. Try a higher-contrast drawing.';
+        const editor = document.getElementById('docInput');
+        if (editor && result && result.strokes.length) {
+            const tag = makeTraceTag(result, `Traced: ${file.name}`);
+            if (tag) {
+                editor.value += `\n\n${tag}\n`;
                 editor.dispatchEvent(new Event('input', { bubbles: true }));
             }
-
-            if (typeof onCompleteCallback === 'function') {
-                onCompleteCallback(contours, file);
-            }
-        };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+        }
+        if (typeof onCompleteCallback === 'function') onCompleteCallback(contours, file);
+    } catch (err) {
+        if (nameEl) nameEl.textContent = String(err.message || err);
+        console.warn('[ScriptForge] trace upload failed:', err);
+    }
 }
 
 export const vectorizeImage = handleImageDiagramUpload;

@@ -204,7 +204,13 @@ export function insertSnippet(type) {
     insertAtCursor(snippets[type] || '');
 }
 
+/** Opens the Image Tracer; a traced figure is inserted as a self-contained `[DIAGRAM: custom_image | trace=…]`. */
 export function insertCustomImageTag() {
+    const modal = document.getElementById('vlmModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        return;
+    }
     const editor = document.getElementById('docInput');
     if (editor && !editor.value.includes('[DIAGRAM: custom_image]')) {
         editor.value += '\n\n[DIAGRAM: custom_image]\n';

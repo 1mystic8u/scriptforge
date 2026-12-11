@@ -6,6 +6,7 @@
 import * as stateMod from '../../core/state.js';
 import { drawLabelOrMath, wrapCellText } from './primitives.js';
 import { getImage } from '../imageCache.js';
+import { decodeTrace } from '../../pipeline/traceCodec.js';
 
 const PAD = 10;
 const MAX_IMG_H = 420;
@@ -139,6 +140,64 @@ function drawTape(ctx, cx, cy, angle) {
     ctx.restore();
 }
 
+
+// ---- encoded trace (`[DIAGRAM: custom_image | trace=<code> | label=...]`) --------------------------
+const TRACE_CACHE = new Map();
+function getTrace(code) {
+    const key = String(code || '');
+    if (TRACE_CACHE.has(key)) return TRACE_CACHE.get(key);
+    const t = decodeTrace(key);
+    if (TRACE_CACHE.size > 12) TRACE_CACHE.delete(TRACE_CACHE.keys().next().value);
+    TRACE_CACHE.set(key, t);
+    return t;
+}
+const TRACE_MAX_H = 380;
+function traceGeom(t, availWidth, params) {
+    const maxW = Math.max(80, availWidth - 30);
+    const want = num(params && (params.width || params.w));
+    let s = Math.min(maxW / t.width, 1.15);
+    if (want) s = Math.min(s, want / t.width);
+    if (t.height * s > TRACE_MAX_H) s = TRACE_MAX_H / t.height;
+    const w = t.width * s, h = t.height * s;
+    const cap = plain(dec(params && params.label));
+    return { s, w, h, cap, height: h + 16 + (cap ? 30 : 0) };
+}
+export function estimateTraceHeight(params, availWidth) {
+    const t = getTrace(params && params.trace);
+    if (!t) return 54;
+    return traceGeom(t, availWidth || 640, params).height;
+}
+function renderTrace(ctx, rc, t, params, startX, startY, availWidth, counter, opts, ink, roughOpts) {
+    const g = traceGeom(t, availWidth, params);
+    const ox = startX + 15 + Math.max(0, (availWidth - 30 - g.w) / 2), oy = startY + 8;
+    const wScale = ink.widthScale || 1;
+    const rough = (opts.diagRoughness ?? 0.55) * 0.35;
+    const bow = (opts.diagBowing ?? 0.6) * 0.4;
+    for (const st of t.strokes) {
+        const pts = st.pts.map((p) => [ox + p[0] * g.s, oy + p[1] * g.s]);
+        if (pts.length < 2) continue;
+        const o = {
+            ...roughOpts,
+            strokeWidth: (st.fill ? 0.9 : 1.4) * wScale,
+            roughness: st.fill ? rough * 1.4 : rough,
+            bowing: bow,
+            disableMultiStroke: true,
+            seed: counter.count++
+        };
+        if (rc) {
+            if (pts.length === 2) rc.line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], o);
+            else rc.curve(pts, { ...o, curveFitting: 0.95, curveTightness: 0 });
+        } else {
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+            ctx.stroke();
+        }
+    }
+    if (g.cap) drawLabelOrMath(ctx, rc, g.cap, startX + 24, oy + g.h + 20, 17, counter, opts);
+    return g.height;
+}
+
 export function renderCustomImage(ctx, rc, params, startX, startY, availWidth, charCounterRef, opts, ink, roughOpts) {
     params = params || {};
     opts = opts || {};
@@ -183,6 +242,18 @@ export function renderCustomImage(ctx, rc, params, startX, startY, availWidth, c
         }
     }
 
+    if (params.trace) {
+        try {
+            const t = getTrace(params.trace);
+            if (t) return renderTrace(ctx, rc, t, params, startX, startY, availWidth, counter, opts, ink, roughOpts);
+            drawLabelOrMath(ctx, rc, '[Trace data is damaged - re-run Image Tracer]', startX + 24, startY + 32, 18, counter, opts);
+            return 54;
+        } catch (err) {
+            console.warn('[ScriptForge] trace render failed:', err);
+            return 54;
+        }
+    }
+
     const stateObj = stateMod.state || stateMod.default || stateMod;
     const contours = (stateObj && (stateObj.customContours || stateObj.customDiagramContours)) ||
                      (typeof window !== 'undefined' ? window.customDiagramContours : null);
@@ -202,7 +273,7 @@ export function renderCustomImage(ctx, rc, params, startX, startY, availWidth, c
                 strokeWidth: 1.45 * (ink.widthScale || 1.0),
                 roughness: (opts.diagRoughness ?? 0.55) * 0.42,
                 bowing: (opts.diagBowing ?? 0.60) * 0.48,
-                seed: charCounterRef.count++
+                seed: counter.count++
             });
         }
     }

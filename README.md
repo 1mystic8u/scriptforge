@@ -823,8 +823,10 @@ QA_VIEWPORT=375,812 node scripts/qa/harness.mjs scripts/qa/mobile.assertions.js
 - Not every legacy diagram parameter is honoured by every alias; the universal engines
   (`grid`, `schematic`, `canvas2d`, `graph`, `svg`, `sketch`) have the widest coverage.
 - DFA return-arc labels are drawn as curves but are not yet annotated.
-- The Image Tracer is **Alpha**: it works best with high-contrast line art; complex photos and
-  dense shading may produce rough or incomplete strokes.
+- Image Tracer runs fully offline and turns line art, handwriting and phone photos of paper
+  (uneven lighting is corrected) into single-pen strokes saved inside the note. Photos are
+  reduced to edge outlines, so shading and fine texture are simplified; very small or dense
+  text and crossing strokes may come out approximate. Traces are capped at about 2,200 points.
 - The zero-clone inspector currently visualises the slant delta only.
 - Rich notes: Mermaid gantt, ER, journey, timeline, mindmap and gitGraph diagrams fall back to a
   boxed code block; HTML `<img>` tags show a placeholder; SVG animations, clip paths and

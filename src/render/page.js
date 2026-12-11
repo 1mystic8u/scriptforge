@@ -27,7 +27,7 @@ import { estimateSvgHeight } from './diagrams/svgAdapter.js';
 import { estimateMermaidHeight } from './diagrams/mermaid.js';
 import { estimateMdTableHeight } from './diagrams/mdtable.js';
 import { estimateCodeBlockHeight } from './diagrams/codeblock.js';
-import { estimateImageHeight } from './diagrams/customImage.js';
+import { estimateImageHeight, estimateTraceHeight } from './diagrams/customImage.js';
 
 const CALLOUT_LABELS = {
     NOTE: 'Note', TIP: 'Tip', IMPORTANT: 'Important', WARNING: 'Warning', CAUTION: 'Caution',
@@ -185,6 +185,7 @@ function estimateDiagramHeight(specStr, lineSpacing = 34, fontFamily = 'Caveat',
         if (diagType === 'mdtable') return estimateMdTableHeight(params, boxedW, opts) + 12;
         if (diagType === 'code') return estimateCodeBlockHeight(params, boxedW, opts) + 12;
         if ((diagType === 'image' || diagType === 'custom_image') && params.src) return estimateImageHeight(params, w) + 12;
+        if (diagType === 'custom_image' && params.trace) return estimateTraceHeight(params, w) + 12;
         if (diagType === 'svg' && !params.height) return estimateSvgHeight(params, w) + 12;
     } catch (err) {
         console.warn('[Ruled] diagram height estimate failed', err);

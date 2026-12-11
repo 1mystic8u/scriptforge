@@ -173,3 +173,12 @@
     border-radius: 2px;
     box-shadow: var(--shadow-paper);
 }
+
+/* Image Tracer modal */
+.tracer-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--sp-6); align-items: start; }
+.tracer-preview-wrap { position: relative; border: 1px solid var(--border-strong); border-radius: var(--radius); background: #fbfaf5; display: grid; place-items: center; min-height: 200px; overflow: hidden; }
+.tracer-preview { display: block; width: 100%; height: auto; max-height: 36vh; object-fit: contain; }
+.tracer-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+.tracer-preview-wrap.has-trace .tracer-empty { display: none; }
+#vlmDrop.is-dragover { border-color: var(--accent); background: var(--surface-2); }
+@media (max-width: 760px) { .tracer-grid { grid-template-columns: minmax(0, 1fr); } }
