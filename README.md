@@ -51,7 +51,7 @@ no upload, no build step.
   write, validate and render notes.
 
 <p align="center">
-  <img src="docs/showcase/hero.webp" alt="Three Ruled pages: an organic chemistry decision flowchart, a thermodynamics lecture with a Carnot PV diagram, and a rough project plan with a Mermaid gantt chart" width="100%">
+  <img src="docs/showcase/hero.webp" alt="Three Ruled pages in the default Clean Print style: a molecular biology PCR cycle and timeline, a thermodynamics lecture with a Carnot PV diagram, and a rough project plan with a Mermaid gantt chart" width="100%">
 </p>
 
 <p align="center"><sub>Real Ruled output, no mockups. Scientific notes · College notes · Rough notes</sub></p>
@@ -126,7 +126,7 @@ diagrams included. See [Rich Markdown, HTML and diagrams](#rich-markdown-html-an
   long arrows, `\( \)` / `\[ \]` — and mhchem chemistry with `\ce{…}`.
 - Boxed code blocks for YAML, Python and any other fenced language.
 
-<p align="center"><img src="docs/showcase/ui/rich-note.webp" alt="A Markdown lecture note with an SVG figure, callout, chemistry, cases, matrices and Mermaid diagrams rendered as handwriting" width="860"></p>
+<p align="center"><img src="docs/showcase/ui/rich-note.webp" alt="A Markdown lecture note in Clean Print: a coloured Mermaid flowchart, callout, PCA math, cases, a matrix, flow and sequence diagrams, and code blocks" width="860"></p>
 
 **Performance**
 
